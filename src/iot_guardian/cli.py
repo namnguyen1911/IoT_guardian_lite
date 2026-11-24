@@ -3,10 +3,12 @@
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .pcap_reader import CaptureError, inspect_capture
 from .feature_extractor import extract_features, export_features
 from .baseline import train_baseline, export_baseline
+from .detector import detect_features, export_detection
 
 
 def main(argv=None):
@@ -32,6 +34,14 @@ def main(argv=None):
     train.add_argument("--volume-sigma", type=float, default=3.0)
     train.add_argument("--min-connection-threshold", type=float, default=3)
     train.add_argument("--min-volume-threshold-bytes", type=float, default=1024)
+    detect = commands.add_parser("detect", help="Score held-out feature windows with three explainable rules")
+    detect.add_argument("--features", required=True)
+    detect.add_argument("--baseline", required=True)
+    detect.add_argument("--start", required=True, help="Inclusive UTC scoring boundary")
+    detect.add_argument("--end", required=True, help="Exclusive UTC scoring boundary")
+    detect.add_argument("--out", required=True, help="New alerts CSV")
+    detect.add_argument("--windows-out", help="New window predictions CSV (default: alerts filename plus _windows)")
+    detect.add_argument("--allow-destination", action="append", default=[], help="Exclude an IP/CIDR from R1; repeatable")
     args = parser.parse_args(argv)
     try:
         if args.command == "inspect":
@@ -43,7 +53,7 @@ def main(argv=None):
             )
             export_features(args.out, rows)
             result["output_path"] = args.out
-        else:
+        elif args.command == "train":
             baseline = train_baseline(
                 args.features, start=args.start, end=args.end, normal_source=args.normal_source,
                 min_training_windows=args.min_training_windows,
@@ -63,6 +73,14 @@ def main(argv=None):
                 } for p in baseline["profiles"]],
                 "warnings": baseline["warnings"],
             }
+        else:
+            alerts, windows, result = detect_features(
+                args.features, args.baseline, start=args.start, end=args.end,
+                allow_destinations=args.allow_destination,
+            )
+            window_path = args.windows_out or str(Path(args.out).with_name(Path(args.out).stem + "_windows.csv"))
+            metadata_path = export_detection(args.out, window_path, alerts, windows, result)
+            result.update({"alerts_path": args.out, "windows_path": window_path, "metadata_path": metadata_path})
     except CaptureError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

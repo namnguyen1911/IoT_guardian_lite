@@ -100,7 +100,8 @@ mapping to other captures without checking them.
 Initial read-only inspection used Wireshark and its TShark command-line tool.
 A project classic-PCAP inspector has since been implemented and checked below.
 Per-device feature extraction and baseline training have since been implemented
-and validated; see `features.md` and `baseline.md`. No detector or evaluator is
+and validated; see `features.md` and `baseline.md`. Three-rule detection is now
+implemented; initial validation results are in `detection.md`. No evaluator is
 implemented.
 
 - Packet timestamps occupy 483 nonempty, UTC-aligned 10-minute bins.
@@ -214,13 +215,16 @@ or final test feature values were used in training calculations or tuning.
 The baseline describes active windows only. Continuous capture coverage is not
 established; low sample counts alone do not prove representative device behavior.
 Keep validation and final test windows separate and do not tune thresholds on
-the final test period. Detection and labeled evaluation remain outstanding.
+the final test period. Initial validation detection produced 7 alerts across
+4 of 101 minutes (R1: 4; R2: 3; R3: 0), with no unknown devices. The saved
+baseline was unchanged. No final-test rows were scored and no detection metrics
+were calculated. See `detection.md` for artifacts and verification.
 
 ## Remaining checks
 
 - Investigate the documented 27-device versus local 26-PCAP discrepancy.
 - Assess capture gaps and suitability for 60-second and 300-second windows.
-- Validate the initial baseline using the reserved validation period, then
+- Review initial validation alerts and justify any configuration changes, then
   freeze thresholds before final test scoring; trustworthy attack labels remain
   unavailable for this Ring recording.
 - Decide whether evaluation will use a separate labeled source or explicitly

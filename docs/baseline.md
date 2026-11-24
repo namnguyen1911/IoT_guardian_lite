@@ -68,8 +68,8 @@ floor values must be finite and nonnegative. Defaults are initial assumptions,
 not measured optimal settings or guarantees of low false-positive rates.
 
 The destination union retains local, multicast, and broadcast IPs as observed.
-A future unexpected-destination rule must apply documented external-unicast
-exclusions; a destination list alone is not an alert policy.
+The detector's unexpected-destination rule applies documented external-unicast
+exclusions; a destination list alone is not an alert policy. See `detection.md`.
 
 ## JSON output and input safeguards
 
@@ -91,8 +91,9 @@ or unsupported windows, invalid selected destinations/counts, selected anomalies
 mixed real/synthetic input, and overlapping device windows even under different
 capture IDs. It validates counts and destinations only for selected rows. It
 does not resolve arbitrary duplicate captures with nonoverlapping timestamps or
-different device IDs. A future detector/evaluator must check training/test
-overlap using the saved keys and intervals; this trainer does not score tests.
+different device IDs. The detector checks overlap conservatively against the
+saved training spans; this trainer does not score tests. A future evaluator must
+also preserve the separation.
 
 The baseline is created only after validation/calculation succeeds; existing
 files are never overwritten. Write failures may still leave an incomplete file
@@ -134,4 +135,6 @@ verification-script issue, not a failed application test.
 The large byte standard deviation reflects highly variable training activity.
 It does not justify changing thresholds based on the final test set. No
 validation/test scoring, threshold tuning, confusion matrix, or attack-detection
-accuracy has been produced.
+accuracy was produced during baseline training. Initial validation scoring has
+since been completed without tuning; see `detection.md`. Final test windows
+remain unscored and the baseline file remains unchanged.

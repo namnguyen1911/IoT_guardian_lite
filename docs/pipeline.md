@@ -19,8 +19,8 @@ flowchart TD
     C["3. Extract active one-minute feature table — DONE: 495 rows"]
     D["4. Reserve chronological training, validation and test dates — DONE"]
     E["5. Train normal baseline — DONE: 277 training rows"]
-    F["6. Implement three detection rules and explanatory alerts — NEXT"]
-    G["7. Apply rules to validation period; review and choose thresholds — PLANNED"]
+    F["6. Implement three detection rules and explanatory alerts — DONE"]
+    G["7. Initial validation scored; review alerts and choose settings — CURRENT"]
     H["8. Freeze baseline, exclusions and thresholds — PLANNED"]
     I["9. Score untouched test period — PLANNED"]
     J["10. Evaluate with independent labels, if available — PLANNED"]
@@ -31,9 +31,10 @@ flowchart TD
     L --> J
 ```
 
-**We are between steps 5 and 6.** The baseline is saved. There is no detector,
-validation scoring, final test scoring, or evaluation implementation yet.
-Implementing the detector is the next development milestone; it has not started.
+**We are at step 7.** The detector is implemented and initial validation scoring
+is complete: 7 rule alerts across 4 of 101 minutes. Alert review and any justified
+threshold changes are next. The baseline has not changed. Final test scoring
+and evaluation have not been performed.
 
 ## What happens at each stage
 
@@ -44,15 +45,15 @@ Implementing the detector is the next development milestone; it has not started.
 | 3. Extract features | Classic-PCAP copy plus verified Ring MAC | Group packets into UTC minute bins; calculate counts, bytes, sizes, destinations, protocols and TCP starts | `data/processed/ring_60s.csv`: 495 active minutes |
 | 4. Reserve dates | Feature table | Choose chronological date boundaries and keep final test data out of tuning | Training 277 rows; validation 101; testing 117; boundaries below |
 | 5. Train | Only eligible training rows | Union known destinations; calculate means, population standard deviations and initial thresholds | `outputs/ring_baseline.json`; 31 destinations and two numerical thresholds |
-| 6. Detect (next) | Feature rows plus a matching device/window baseline | Implement R1, R2 and R3; reject training overlap for held-out scoring; explain each alert | Planned alerts table and one prediction/status per window |
-| 7. Validate | Reserved validation rows and baseline | Review alerts, compare predefined settings, investigate false alarms where labels support that conclusion | Planned validation report and chosen settings |
+| 6. Detect (done) | Feature rows plus a matching device/window baseline | Implement R1, R2 and R3; reject training overlap for held-out scoring; explain each alert | `detect` command; alerts and one prediction/status per window |
+| 7. Validate (current) | Reserved validation rows and baseline | Initial scoring complete; review alerts and justify settings | 101 minutes scored; 7 alerts across 4 minutes; no tuning yet |
 | 8. Freeze | Reviewed baseline and configuration | Record fixed thresholds, destination exclusions and evaluation design | Planned reproducible final configuration |
 | 9. Test | Untouched reserved test rows and frozen settings | Apply the same rules without retuning on results | Planned final alerts and per-window predictions |
 | 10. Evaluate | Predictions plus trustworthy independent labels | Match capture/device/window keys; compute confusion matrix and defined metrics | Planned metrics only if labels support them; otherwise report detections and limitations |
 | 11. Deliver | Implemented pipeline and verified results | Document reproducible setup, prepare demo/report/slides; optional Streamlit dashboard after CLI | Planned final project package; current README is partial setup documentation |
 
-The application already supports `inspect`, `extract`, and `train`. Future
-`detect` and `evaluate` commands are not available yet. No application feature
+The application supports `inspect`, `extract`, `train`, and `detect`. The future
+`evaluate` command is not available yet. No application feature
 is being claimed complete just because it appears in this plan.
 
 ## How the data is divided
@@ -62,7 +63,7 @@ All dates below are UTC in 2017. End boundaries are exclusive.
 | Purpose | Start inclusive | End exclusive | Active rows | Current use |
 | --- | --- | --- | ---: | --- |
 | Training | March 7 | April 5 | 277 | Used to calculate the saved baseline |
-| Validation | April 5 | April 9 | 101 | Reserved; no detector scoring or tuning yet |
+| Validation | April 5 | April 9 | 101 | Initial scoring complete; alert review/tuning pending |
 | Final test | April 9 | April 14 | 117 | Reserved; no detector scoring or tuning yet |
 
 This is a time split of one device recording, not three independent datasets.
@@ -98,18 +99,19 @@ These are descriptions of the selected training data, not detection accuracy.
 The baseline includes a large media burst; high traffic variation is reflected
 in the volume threshold. No trained time-of-day pattern or complex ML model is used.
 
-## The next milestone: three explainable rules
+## Implemented detector: three explainable rules
 
-| Rule | Question | Planned output |
+| Rule | Question | Implemented output |
 | --- | --- | --- |
 | R1: unexpected destination | Did the device contact a new external unicast IP, after configured exclusions? | New IP(s), known-set reference, and reason |
 | R2: increased connections | Did outbound TCP connection starts exceed the device's threshold? | Observed count, threshold, and reason |
 | R3: abnormal volume | Did attributed captured bytes exceed the device's threshold? | Observed bytes, threshold, and reason |
 
-Future scoring must use the same device and window size as its baseline. Unknown
+Scoring must use the same device and window size as its baseline. Unknown
 devices require a separate review status, not an automatic malicious label.
-Local/broadcast/multicast exclusions for R1 still need implementation. The known
-destination union currently preserves those addresses as observed.
+R1 excludes non-global, multicast, unspecified, reserved, loopback and link-local
+destinations and supports IP/CIDR allowlists. The baseline destination union
+preserves all addresses as observed. See `detection.md` for exact policy.
 
 Several rules can fire in the same minute, but primary evaluation must count
 that as one predicted-positive window. Alerts should remain traceable to the
@@ -120,8 +122,8 @@ capture, device, UTC window, rule, observed value, threshold and explanation.
 - The pipeline has inspected real traffic, extracted features and trained a
   statistical baseline for one selected Ring device. Other devices are not
   validated end to end yet.
-- The existing test suite last passed 35 tests for parsing, feature calculations,
-  baseline statistics and input safeguards. These are software tests, not proof
+- The existing test suite last passed 70 tests for parsing, feature calculations,
+  baseline statistics, detection rules and input safeguards. These are software tests, not proof
   of attack-detection performance.
 - Every exported Ring minute's packet and byte totals matched TShark aggregation.
   Baseline statistics and destinations were independently checked from the CSV.
@@ -147,13 +149,16 @@ capture, device, UTC window, rule, observed value, threshold and explanation.
 | `src/iot_guardian/pcap_reader.py` | Shared classic-PCAP reading and inspection |
 | `src/iot_guardian/feature_extractor.py` | Per-device window calculations and CSV export |
 | `src/iot_guardian/baseline.py` | Training selection, statistics, thresholds and JSON export |
+| `src/iot_guardian/detector.py` | Held-out scoring, three rules, unknown-device status and output export |
 | `tests/` | Synthetic fixtures and automated checks |
 | `docs/dataset_inventory.md` | Dataset provenance, verified findings and open questions |
 | `docs/features.md` | Exact feature meanings and limitations |
 | `docs/baseline.md` | Training settings, split dates and results |
+| `docs/detection.md` | Detection policies and actual initial validation alerts |
 | `data/raw/` | Local original dataset and separate converted Ring copy; ignored by Git |
 | `data/processed/ring_60s.csv` | Locally generated feature table; ignored by Git |
 | `outputs/ring_baseline.json` | Locally generated baseline; ignored by Git |
+| `outputs/ring_validation/` | Local initial validation alerts, predictions and metadata; ignored by Git |
 
 GitHub contains source, tests and documentation. Teammates must acquire the data
 and regenerate outputs using README commands; those large/local artifacts are
@@ -162,8 +167,8 @@ the application itself uses Python/Scapy for its implemented processing.
 
 ## Immediate handoff
 
-Review this status and the rule contracts before the next coding milestone.
-Next implementation is the detector with tests for all three rules, unknown
-devices, matching window sizes, overlap prevention and clear alert explanations.
-Only after those checks should validation scoring begin. Additional application
-coding remains subject to the project owner's permission.
+Review the four flagged validation minutes in `outputs/ring_validation/`.
+Determine what evidence can explain the destination and connection alerts; do
+not call them confirmed false positives or attacks without labels. Document any
+justified settings changes, then freeze settings before final test scoring.
+Additional application coding remains subject to the project owner's permission.

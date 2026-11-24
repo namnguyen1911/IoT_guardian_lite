@@ -1,17 +1,17 @@
 # IoT Guardian Lite
 
 Offline IoT traffic profiling project. Current implementation: **PCAP inspection
-and per-device feature extraction and baseline training**. Detection, evaluation,
-and UI are not yet implemented. Requirements are in [PROJECT_SPEC.md](PROJECT_SPEC.md).
+and per-device feature extraction, baseline training and rule-based detection**.
+Evaluation and UI are not yet implemented. Requirements are in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
 ## Team starting point: pipeline and progress
 
-**Current position: baseline training is complete; the detector is next.**
+**Current position: detector complete; initial validation alerts are ready for review.**
 
 ```text
 Dataset -> inspect -> one-minute table -> reserve date splits -> train baseline
-                                                               [WE ARE HERE]
-    -> implement detector -> validate/tune -> freeze settings -> test
+    -> detector -> initial validation scoring [WE ARE HERE: REVIEW ALERTS]
+    -> review/tune -> freeze settings -> test
     -> evaluate with independent labels -> final demo/documentation
 ```
 
@@ -123,10 +123,27 @@ training window keys. Initial thresholds use `max(floor, mean + 3 * std)`.
 Sigma multipliers, floors, and the minimum training count are CLI options.
 See [docs/baseline.md](docs/baseline.md) for definitions and reproducible results.
 
-Current full test suite: **35 tests passed**. The Ring baseline contains 277
+At the baseline milestone, **35 tests passed**. The Ring baseline contains 277
 training windows. The 101 validation and 117 test windows were excluded from
-baseline statistics and destinations. No detection, tuning, or attack metrics
-have been performed.
+baseline statistics and destinations. Initial validation scoring has since been
+performed as described below; the baseline and thresholds remain unchanged.
+
+## Detect deviations in the validation period
+
+```powershell
+python -m iot_guardian.cli detect --features data/processed/ring_60s.csv --baseline outputs/ring_baseline.json --start 2017-04-05 --end 2017-04-09 --out outputs/ring_validation/alerts.csv
+```
+
+This generates alerts, per-window predictions and a provenance sidecar. Existing
+outputs are preserved, so choose a new filename to rerun. R1 detects novel global
+unicast destinations after exclusions, R2 checks TCP starts, and R3 checks bytes.
+Unknown devices have a separate review status, not an automatic anomaly label.
+Training overlap and incompatible known-device window sizes return errors.
+
+Current full test suite: **70 tests passed**. Initial Ring validation scored 101
+minutes: 7 rule alerts across 4 minutes (R1: 4; R2: 3; R3: 0). The 117 final-test
+minutes remain unscored. No thresholds were tuned or accuracy metrics calculated.
+See [docs/detection.md](docs/detection.md) for policies, outputs and limitations.
 
 ## Dataset source and provenance
 
