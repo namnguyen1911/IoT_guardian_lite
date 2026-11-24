@@ -4,6 +4,23 @@ Offline IoT traffic profiling project. Current implementation: **PCAP inspection
 and per-device feature extraction and baseline training**. Detection, evaluation,
 and UI are not yet implemented. Requirements are in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
+## Team starting point: pipeline and progress
+
+**Current position: baseline training is complete; the detector is next.**
+
+```text
+Dataset -> inspect -> one-minute table -> reserve date splits -> train baseline
+                                                               [WE ARE HERE]
+    -> implement detector -> validate/tune -> freeze settings -> test
+    -> evaluate with independent labels -> final demo/documentation
+```
+
+Read [the full pipeline and current status](docs/pipeline.md) for each stage's
+purpose, inputs/outputs, completion evidence, code locations and remaining work.
+The current Ring table has 495 active minutes: 277 training, 101 validation,
+and 117 test rows. Only training rows have been used for baseline statistics.
+No detection accuracy or attack labels are available yet.
+
 ## Setup (Windows PowerShell)
 
 Python 3.11+ is required. This milestone was tested with Python 3.15.2 on Windows.
