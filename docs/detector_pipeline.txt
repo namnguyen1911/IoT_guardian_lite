@@ -1,0 +1,523 @@
+IOT GUARDIAN LITE: DETECTOR PIPELINE AND EXPLANATION
+=================================================
+Prepared: November 25, 2026
+Based on: src/iot_guardian/detector.py and src/iot_guardian/cli.py
+
+1. FINAL GOAL
+-------------
+Compare each selected minute of a known device's traffic with its saved normal
+reference. Explain when that minute contacts a new destination, starts too many
+TCP connections, or exchanges more bytes than its threshold allows.
+
+An alert means "different from the reference; review this minute."
+It does not mean "a confirmed attack occurred."
+
+Simple analogy:
+The baseline is a reference sheet describing a car's usual measurements.
+The feature CSV contains new inspection measurements. The detector is the
+inspector who compares those measurements with the reference and writes down
+which checks exceeded expectations. It does not rewrite the reference while
+checking the car.
+
+The detector does NOT read the PCAP directly. Earlier stages already turned
+packets into minute summaries:
+
+    PCAP packets -> feature extraction -> one-minute CSV
+                                             |
+    Training rows -> baseline training -> baseline JSON
+                                             |
+    Selected held-out CSV rows + baseline JSON -> DETECTOR -> review outputs
+
+2. INPUTS AND WHERE THE CODE LIVES
+--------------------------------
+Inputs:
+  A. Feature CSV: data/processed/ring_60s.csv
+     One row represents an active minute, not an individual packet.
+
+  B. Baseline JSON: outputs/ring_baseline.json
+     Contains device/window profiles, known destinations, statistics,
+     thresholds, and records of the training windows used.
+
+  C. Start and end dates for the minutes to score.
+     The start is included; the end is excluded. All comparisons use UTC.
+
+  D. Optional destination allowlist.
+     Specific IP addresses or IP ranges to exclude from destination alerts.
+
+Code responsibilities:
+  cli.py                Reads the terminal request and calls the detector/exporter.
+  _addresses()          Checks IP lists and converts them to unique canonical IPs.
+  _finite_nonnegative() Checks numerical baseline values.
+  _load_baseline()      Reads and validates the saved reference.
+  detect_features()     Selects rows, checks rules, builds results and summary.
+  export_detection()    Writes the three output files.
+
+Example command used for the Ring validation run:
+
+python -m iot_guardian.cli detect --features data/processed/ring_60s.csv --baseline outputs/ring_baseline.json --start 2017-04-05 --end 2017-04-09 --out outputs/ring_validation/alerts.csv
+
+These outputs already exist locally. Choose a new --out filename to repeat
+the run; the program refuses to overwrite existing output files.
+
+3. COMPLETE DETECTOR PIPELINE
+----------------------------
+
+    Receive the detect command
+                |
+                v
+    Check scoring dates and destination allowlist
+                |
+                v
+    Load and validate baseline; organize device/window profiles
+                |
+                v
+    Fingerprint feature CSV; open it as text; check column names
+                |
+                v
+    Read the next CSV row as a dictionary <--------------------+
+                |                                             |
+                v                                             |
+    Check window timestamp/size; select complete scoring rows   |
+                |                                             |
+         Outside selected dates? ---- Yes: skip row -----------+
+                | No                                          |
+                v                                             |
+    Check identity, duplicates, training overlap and values     |
+                |                                             |
+                v                                             |
+    Find baseline for this device AND window size               |
+                |                                             |
+      +---------+-------------------------------+              |
+      |                                         |             |
+      v                                         v             |
+    Unknown device                         Matching profile   |
+    Record review status                        |             |
+    and null prediction                         v             |
+      |                                   Check R1: new IPs   |
+      |                                         |             |
+      |                                   Check R2: TCP starts|
+      |                                         |             |
+      |                                   Check R3: bytes     |
+      |                                         |             |
+      |                                   Record rule alerts  |
+      |                                   and ONE prediction  |
+      +----------------------+------------------+             |
+                             |                                |
+                        More CSV rows? ---- Yes --------------+
+                             | No
+                             v
+    Final checks: nonempty selection, source types, window overlaps
+                             |
+                             v
+    Sort results; build counts, fingerprints, settings and warnings
+                             |
+                             v
+    Export alerts CSV + window CSV + metadata JSON
+                             |
+                             v
+    Print terminal summary; return success
+
+Invalid input can stop the run at the relevant check. A known device with the
+wrong window size is an error, not the unknown-device branch above.
+
+4. STEP-BY-STEP EXPLANATION
+---------------------------
+
+STEP 1: RECEIVE THE REQUEST
+
+Goal:
+Know which measurements to check, which reference to use, and where to save
+the results.
+
+What happens:
+The command-line parser in cli.py reads --features, --baseline, --start,
+--end, --out, optional --windows-out and repeated --allow-destination options.
+It calls detect_features(). That function returns three objects:
+
+    alerts:  list of dictionaries, one per triggered rule per window
+    windows: list of dictionaries, one per selected window
+    summary: dictionary describing this run and its counts
+
+The CLI then calls export_detection() and prints the summary as JSON.
+
+STEP 2: CHECK THE SCORING SETTINGS
+
+Goal:
+Avoid running with invalid dates or invalid destination exclusions.
+
+What happens:
+utc_boundary() interprets dates/timestamps and converts them to UTC. A date
+such as 2017-04-05 means midnight UTC. A full timestamp needs a timezone and
+whole seconds. The start must be earlier than the end.
+
+The allowlist is converted into IP networks. A single address such as 8.8.8.8
+becomes a one-address network. A CIDR such as 192.168.1.0/24 means an address
+range. Invalid IP/network text returns an error. Network parsing uses
+strict=False, so an address within a CIDR is normalized to its network boundary.
+
+Example:
+  Start: April 5, 2017 UTC
+  End:   April 9, 2017 UTC
+  Included dates: April 5, 6, 7, 8
+  Excluded date:  April 9 and later
+
+STEP 3: LOAD AND CHECK THE BASELINE
+
+Goal:
+Make sure the saved reference has the structure and values the detector needs.
+
+What happens in _load_baseline():
+  - Read baseline bytes and parse their JSON content.
+  - Require supported schema version 1 and at least one profile.
+  - Normalize each device MAC and accept 60/300-second window sizes.
+  - Reject duplicate profiles for the same device/window-size pair.
+  - Validate known destinations and turn them into a set of unique IPs.
+  - Check that means, standard deviations and thresholds are finite,
+    nonnegative numbers. Booleans are not accepted as numeric settings.
+  - Check the training start/end and training-window provenance/count.
+  - Calculate the SHA-256 fingerprint of the baseline file.
+
+The profiles are organized in a dictionary resembling:
+
+    profiles[("88:4a:ea:31:66:9d", 60)] = {
+        "profile": ...saved profile dictionary...,
+        "known": {...known destination IPs...}
+    }
+
+Separate training time spans are stored per device for overlap prevention.
+This validation checks structure and consistency; it cannot prove that the
+training traffic was harmless. Its normal-data justification remains an assumption.
+
+STEP 4: OPEN THE FEATURE TABLE
+
+Goal:
+Read minute measurements and record exactly which source file was used.
+
+What happens:
+The feature file is first read as bytes to calculate its SHA-256 fingerprint.
+Then it is opened as text for csv.DictReader, which uses the header row as
+dictionary field names. Required detector columns must be present, and column
+names must not be duplicated.
+
+For example, a row arrives in this form (selected fields shown):
+
+    {
+        "device_id": "88:4a:ea:31:66:9d",
+        "window_start_utc": "2017-04-05T18:03:00.000000000Z",
+        "window_seconds": "60",
+        "new_connection_count": "4",
+        "byte_count": "44629"
+    }
+
+The numbers initially arrive as text. They are converted and checked later.
+The SHA-256 fingerprint is a file identifier for reproducibility, not proof
+of safety and not an encryption operation.
+
+STEP 5: SELECT COMPLETE WINDOWS IN THE REQUESTED PERIOD
+
+Goal:
+Apply rules only to the period the user requested.
+
+What happens for each CSV row:
+  - Check that its field count is valid.
+  - Parse its start time and window size.
+  - Accept only aligned 60/300-second windows.
+  - Calculate its end: window start + window size.
+  - Skip rows wholly outside the scoring dates.
+  - Reject a row if the requested date boundary cuts through its window.
+
+Example:
+  Window: 18:03:00 up to, but not including, 18:04:00
+  A packet at exactly 18:04:00 belongs to the next window.
+
+A scoring start of 18:03:30 would cut this window in half, so the program
+returns an error rather than pretending it has a half-minute feature row.
+
+The full CSV contains training, validation and final-test rows. Reading row
+boundaries and hashing the file is not the same as scoring every row. In the
+validation run, rules were applied only to April 5-8 windows.
+
+STEP 6: CHECK THE SELECTED ROW AND PREVENT TRAINING OVERLAP
+
+Goal:
+Avoid invalid measurements, duplicate observations and using training periods
+as held-out scoring data.
+
+What happens:
+  - Normalize the device MAC.
+  - Require a capture ID and a real/synthetic source marker.
+  - Reject a repeated capture/device/time/window-size key.
+  - Track selected intervals for a final overlap check.
+  - Reject any selected interval intersecting that device's training spans.
+  - Convert connections and bytes into nonnegative integers.
+  - Parse destination_ips_json into a set of valid canonical IP addresses.
+
+Example:
+Copying a training row into a file with a different capture ID does not bypass
+the training check. The device and time still intersect its training span.
+
+The check is deliberately conservative: it rejects gaps between the first and
+last training window as well. It is based on the saved profile's training span,
+not merely a lookup of identical row keys. Separate real recordings at the same
+device/time can also be rejected and require provenance review.
+
+STEP 7: MATCH THE RIGHT DEVICE AND WINDOW SIZE
+
+Goal:
+Compare each minute with the correct reference, not another device's behavior.
+
+What happens:
+The detector looks up profiles[(device_mac, window_seconds)].
+
+Three outcomes:
+  A. Matching device and size: apply all three rules.
+  B. Known device, different size: error; a one-minute threshold cannot be
+     applied to a five-minute row.
+  C. Unknown device: record unknown_device_for_review, with is_anomaly=None.
+     Skip R1/R2/R3 for that row. None is exported as an empty CSV value.
+
+Unknown does not mean safe or malicious. It means we lack a matching device
+reference. Unknown rows are counted separately from known scored windows.
+
+STEP 8: R1 - CHECK FOR NEW EXTERNAL DESTINATIONS
+
+Goal:
+Identify outbound destinations that were not observed during training.
+
+What happens:
+  1. Subtract the known destination set from this minute's destination set.
+  2. Examine the remaining addresses.
+  3. Exclude non-global, multicast, unspecified, reserved, loopback and
+     link-local addresses according to Python's ipaddress library.
+  4. Exclude matching configured allowlist addresses/ranges.
+  5. If any address remains, create one R1 alert listing all such addresses.
+
+Example (illustrative):
+  Training-known: 8.8.8.8
+  Minute contacts: 8.8.8.8, 1.1.1.1, 192.168.1.1
+  8.8.8.8: known, so no novelty alert.
+  192.168.1.1: private/local, so excluded from this rule.
+  1.1.1.1: new global unicast address, so R1 triggers unless allowlisted.
+
+R1 observed_value is the number of novel eligible destinations. Its
+baseline_value and threshold are both zero: any positive novel count triggers.
+Actual addresses are retained in evidence as new_destination_ips.
+
+New does not mean dangerous. Ordinary cloud, CDN, DNS and time-server address
+changes can trigger R1. External DNS is not automatically exempt. The Python
+version and effective policy are recorded because address classifications can
+depend on the installed library version.
+
+STEP 9: R2 - CHECK NEW TCP CONNECTION COUNT
+
+Goal:
+Identify minutes with more outbound TCP starts than the baseline allows.
+
+What happens:
+Read this row's new_connection_count and the matching profile's saved threshold.
+Trigger only when observed > threshold; equality does not trigger.
+
+Actual Ring threshold: 3.0170878355055404 starts per active minute.
+  3 starts: no R2 alert.
+  4 starts: R2 alert.
+
+The extractor already counted outbound SYN packets without ACK, deduplicated
+by source/destination IP, TCP, and source/destination port within each window.
+The detector uses that count; it does not reread SYN packets or count UDP as
+connections. This approximation can miss mid-flow starts or count retransmitted
+SYNs again across window boundaries.
+
+R2 evidence includes the feature name, training mean and standard deviation.
+The alert also records the observed count and exact threshold.
+
+STEP 10: R3 - CHECK TRAFFIC VOLUME
+
+Goal:
+Identify minutes with more captured bytes than the baseline allows.
+
+What happens:
+Read byte_count and compare it with the saved byte threshold, again using >.
+
+Actual Ring threshold: 1,769,637.844871858 captured bytes per active minute.
+  44,629 bytes: no R3 alert.
+  2,000,000 bytes: would trigger R3 (illustrative high-volume example).
+
+Bytes include packets in both directions attributed to the device, including
+captured packet headers. They exclude PCAP file/record headers and do not
+estimate uncaptured bytes. Video and ordinary uploads can legitimately be large.
+An alert is a traffic-volume deviation, not proof of an attack.
+
+STEP 11: RECORD RULE ALERTS AND ONE WINDOW PREDICTION
+
+Goal:
+Keep detailed explanations without counting the same minute several times.
+
+What happens:
+The nested alert() helper adds the rule ID to triggered and appends an alert
+dictionary containing the capture/device/time, rule, observed value, baseline
+value, threshold, explanation, JSON evidence and source type.
+
+After all rules, the minute gets exactly one window dictionary:
+  Any rule triggered -> anomaly_for_review, is_anomaly=True
+  No rule triggered  -> no_rule_triggered, is_anomaly=False
+  Unknown device     -> unknown_device_for_review, is_anomaly=None
+
+Illustrative window dictionary:
+
+    {
+        "capture_id": "example-session",
+        "device_id": "88:4a:ea:31:66:9d",
+        "window_start_utc": "2017-04-05T18:03:00Z",
+        "window_seconds": 60,
+        "status": "anomaly_for_review",
+        "is_anomaly": True,
+        "triggered_rules_json": '["R1", "R2"]',
+        "data_source_type": "real"
+    }
+
+The is_anomaly field is a detector prediction, not a ground-truth label.
+No rule triggered means only that these rules found no deviation; it does not
+certify the device as safe. All applicable rules are checked independently:
+R1 triggering does not prevent R2 or R3 from being checked.
+
+STEP 12: FINAL CHECKS, ORDERING AND SUMMARY
+
+Goal:
+Ensure the complete result is suitable for export and easy to reproduce.
+
+What happens after reading all rows:
+  - Reject an empty selection.
+  - Reject mixed real/synthetic selected rows; score those separately.
+  - Reject overlapping selected intervals for the same device/window size,
+    including duplicates given different capture IDs.
+  - Sort windows by time, device, size and capture; sort alerts additionally
+    by rule ID.
+  - Build counts for selected/scored/unknown/flagged windows and each rule.
+  - Record input paths/hashes, selection boundaries, source type, Python
+    version, destination policy, allowlist and limitations.
+
+Some late checks run after in-memory rule calculations, but no files are
+exported unless the whole scoring function succeeds. Synthetic-only rows can
+be scored against a real baseline for a documented experiment; their output
+still carries the synthetic marker.
+
+STEP 13: EXPORT RESULTS AND PRINT THE SUMMARY
+
+Goal:
+Produce reports that a person or future evaluator can inspect.
+
+export_detection() creates:
+
+  outputs/ring_validation/alerts.csv
+    One row per triggered rule. A minute may have multiple rows.
+
+  outputs/ring_validation/alerts_windows.csv
+    One row per selected minute, including no-alert and unknown statuses.
+    Booleans appear as true/false; null appears as an empty value.
+
+  outputs/ring_validation/alerts.metadata.json
+    Run provenance, counts, policy/settings and warnings.
+
+Default naming derives the window file from the alert filename by appending
+_windows.csv, and derives the sidecar by replacing the suffix with
+.metadata.json. --windows-out can override the window CSV path.
+
+Output paths must be distinct, and existing files are never overwritten.
+Necessary parent directories are created. Input/processing failures occur
+before export, but disk errors during export can leave a partial group of
+files; a failed run must not be treated as complete.
+
+The CLI prints the summary and returns 0 on success. Handled CaptureError
+problems print an error message and return 1. Argument-parser errors can return
+a different nonzero code. A nonzero code indicates failure.
+
+5. ONE ACTUAL RING MINUTE THROUGH THE RULES
+------------------------------------------
+This example is from the saved feature table, not invented traffic.
+
+Minute: April 5, 2017, 18:03:00 up to 18:04:00 UTC
+Device: 88:4a:ea:31:66:9d
+Capture: unsw-ring-original
+Window size: 60 seconds
+New TCP connection starts: 4
+Captured bytes: 44,629
+Outbound destinations:
+  192.168.1.1
+  203.213.88.59
+  52.205.153.193
+  52.6.121.206
+
+R1:
+  192.168.1.1 is excluded as local/private.
+  The two 52.* destinations were known from training.
+  203.213.88.59 is a new eligible global address.
+  Result: one R1 alert containing that new address.
+
+R2:
+  4 > 3.0170878355055404
+  Result: one R2 alert.
+
+R3:
+  44,629 is below 1,769,637.844871858
+  Result: no R3 alert.
+
+Combined result:
+  Two rule alerts, but ONE flagged minute.
+  triggered_rules_json = ["R1", "R2"]
+  status = anomaly_for_review
+  is_anomaly = true
+
+We do not know from these comparisons why the destination was contacted or
+whether anything malicious happened.
+
+6. CURRENT VERIFIED PROJECT POSITION
+------------------------------------
+The existing initial validation run used April 5-8, 2017 UTC:
+
+  Selected active minutes: 101
+  Known-device minutes scored: 101
+  Unknown-device minutes: 0
+  Flagged minutes: 4
+  Minutes with no rule triggered: 97
+  R1 alerts: 4
+  R2 alerts: 3
+  R3 alerts: 0
+  Total rule alerts: 7
+
+The baseline was unchanged. No settings were tuned. The 117 reserved final-test
+minutes have not been scored. The last recorded full test run passed 70 software
+tests; that is code verification, not 70 verified real-world detections. No tests
+were rerun merely to write this guide.
+
+We lack trustworthy per-minute attack labels for this Ring recording. We cannot
+call these four minutes confirmed attacks or confirmed false positives, and we
+have not calculated attack recall, precision or false-positive rate.
+
+Next: review the four validation minutes, document evidence and any justified
+configuration choices, freeze settings, then score the final test period.
+Quantitative detection evaluation requires independent labels or explicitly
+documented synthetic injections, kept separate from claims about real attacks.
+
+7. IMPORTANT LIMITS TO REMEMBER
+------------------------------
+  - The baseline's normal eligibility relies on the dataset's benign-traffic
+    description, not independent labels for every training minute.
+  - Only active windows exist in our CSV. Missing minutes are not assumed to
+    mean zero activity, and incomplete capture coverage is not reconstructed.
+  - The detector uses three simple rules. It does not learn new patterns,
+    update the baseline, block devices or inspect live network traffic.
+  - New destinations, more connections and more bytes can all have legitimate
+    causes. Conversely, an attack may stay within these thresholds.
+  - Results are device/window-specific. Do not silently transfer this Ring
+    baseline to a different camera or a different window size.
+  - One minute can create multiple rule alerts but only one positive window.
+  - Ground truth must be independent of predictions; never turn these alerts
+    into "attack labels" and then claim the detector verified itself.
+
+Related project files:
+  README.md                  Setup and current commands
+  docs/pipeline.md           Full project progress, beyond the detector
+  docs/detection.md          Detector policies and recorded validation results
+  docs/baseline.md           Training method, date split and baseline statistics
+  docs/features.md           Exact definitions of the minute measurements
+  docs/dataset_inventory.md  Dataset sources, device checks and limitations

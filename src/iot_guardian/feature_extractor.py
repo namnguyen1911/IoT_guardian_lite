@@ -20,7 +20,7 @@ COLUMNS = [
     "packet_count", "byte_count", "packet_size_mean", "packet_size_std",
     "packet_size_max", "unique_destination_ip_count", "destination_ips_json",
     "protocol_counts_json", "destination_ports_json", "new_connection_count",
-    "interpacket_mean_ms", "data_source_type",
+    "interpacket_mean_ms", "data_source_type", "inbound_syn_count", "arp_sender_claims_json",
 ]
 
 
@@ -46,6 +46,8 @@ class Window:
     protocols: Counter = field(default_factory=Counter)
     ports: Counter = field(default_factory=Counter)
     connections: set = field(default_factory=set)
+    inbound_syn_count: int = 0
+    arp_claims: Counter = field(default_factory=Counter)
 
     def add(self, timestamp, size):
         self.count += 1
@@ -70,6 +72,11 @@ class Window:
             "protocol_counts_json": json.dumps(dict(sorted(self.protocols.items())), sort_keys=True),
             "destination_ports_json": json.dumps(dict(sorted(self.ports.items())), sort_keys=True),
             "new_connection_count": len(self.connections),
+            "inbound_syn_count": self.inbound_syn_count,
+            "arp_sender_claims_json": json.dumps([
+                {"ip": ip, "mac": mac, "count": count}
+                for (ip, mac), count in sorted(self.arp_claims.items())
+            ], sort_keys=True),
             "interpacket_mean_ms": None if self.count < 2 else (self.last_ns - self.first_ns) / (self.count - 1) / 1_000_000,
             "data_source_type": source_type,
         }
@@ -128,6 +135,12 @@ def extract_features(path, *, device_mac, capture_id, window_seconds=60, data_so
             if outbound:
                 window.destinations.add(network.dst)
         window.protocols[protocol] += 1
+        if protocol == "ARP":
+            arp = packet[ARP]
+            if (arp.hwtype, arp.ptype, arp.hwlen, arp.plen) == (1, 0x0800, 6, 4) and arp.op in (1, 2):
+                window.arp_claims[(arp.psrc, arp.hwsrc.lower())] += 1
+        if inbound and protocol == "TCP" and int(transport.flags) & 0x02 and not int(transport.flags) & 0x10:
+            window.inbound_syn_count += 1
         if outbound and protocol in ("TCP", "UDP"):
             window.ports[str(transport.dport)] += 1
             if protocol == "TCP" and int(transport.flags) & 0x02 and not int(transport.flags) & 0x10:
@@ -147,6 +160,7 @@ def extract_features(path, *, device_mac, capture_id, window_seconds=60, data_so
             "Only active UTC-aligned windows are exported; absent windows are not assumed to be zero.",
             "Device MAC is owner-supplied; this command does not verify device ownership or resolve ambiguous identity.",
             "Connection counts include outbound TCP SYN without ACK, deduplicated by 5-tuple per window; UDP is excluded.",
+            "Inbound SYN counts include every incoming TCP SYN without ACK, including repeated requests.",
             "First and last windows may be partial; window_seconds is the bin width, not verified recording coverage.",
         ],
     }

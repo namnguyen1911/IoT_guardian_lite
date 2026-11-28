@@ -1,4 +1,9 @@
-# Three-rule detector and initial validation run
+# Detector rules and initial validation run
+
+Newly extracted features and trained schema-2 baselines support R4, incoming
+TCP SYN packet counts. Legacy schema-1 baselines retain R1–R3 and explicitly
+report R4 disabled. See [incoming SYN rule](inbound_syn.md) for migration and
+testing. The Ring example below documents the original three-rule experiment.
 
 ## Purpose
 
@@ -26,6 +31,8 @@ applied to excluded training or final-test rows.
 | R1 | At least one new outbound global-unicast destination IP not present in the matching baseline, after exclusions | Lists new addresses and baseline known-destination count |
 | R2 | `new_connection_count > saved connection threshold` | Observed count, training mean/std and threshold |
 | R3 | `byte_count > saved volume threshold` | Observed bytes, training mean/std and threshold |
+| R4 (schema 2) | `inbound_syn_count > saved inbound SYN threshold` | Incoming SYN packet count including repeats, training mean/std and threshold |
+| R5 (schema 3) | At least one ARP sender claim conflicts with an explicitly saved trusted IP/MAC mapping | Expected and observed identities plus conflicting claim counts |
 
 Equality does not trigger R2/R3. Counts already follow the extractor's outbound
 TCP-SYN approximation; UDP packets are not treated as connections. Byte counts
@@ -108,8 +115,11 @@ destination was contacted or whether the traffic was malicious.
 
 No thresholds were adjusted, no final-test rows were scored, and no recall,
 precision or false-positive rate was calculated. Ground-truth attack labels
-remain unavailable. Next work is to inspect the validation alerts and justify
-any settings changes before freezing the configuration for final testing.
+remain unavailable. The four minutes have now been inspected using TShark; see
+[validation_review.md](validation_review.md). New destinations were associated
+with captured time-pool DNS answers and NTP request/response pairs; the three
+connection alerts represent four distinct port-443 starts each. No settings
+were changed. Configuration decisions and freezing remain pending.
 
 ## Verification
 

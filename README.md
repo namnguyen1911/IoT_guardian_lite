@@ -4,14 +4,24 @@ Offline IoT traffic profiling project. Current implementation: **PCAP inspection
 and per-device feature extraction, baseline training and rule-based detection**.
 Evaluation and UI are not yet implemented. Requirements are in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
+The implementation includes **R4: incoming TCP SYN detection**. Fresh feature
+tables include repeated incoming requests, and newly trained baselines learn their
+normal level. See [rule behavior and migration](docs/inbound_syn.md). Existing
+Ring/Samsung baseline files and recorded experimental results are preserved;
+they describe the earlier three-rule version.
+
+**R5: ARP identity conflicts** is also implemented, with explicit mappings backed
+by normal-training evidence. See [rule behavior and configuration](docs/arp_conflicts.md).
+
 ## Team starting point: pipeline and progress
 
-**Current position: detector complete; initial validation alerts are ready for review.**
+**Current position: unchanged settings frozen and final-test scoring completed.**
 
 ```text
 Dataset -> inspect -> one-minute table -> reserve date splits -> train baseline
-    -> detector -> initial validation scoring [WE ARE HERE: REVIEW ALERTS]
-    -> review/tune -> freeze settings -> test
+    -> detector -> validation scoring -> packet review [DONE]
+    -> keep settings -> freeze settings -> final test [DONE]
+    -> document results and establish label-based evaluation [NEXT]
     -> evaluate with independent labels -> final demo/documentation
 ```
 
@@ -144,6 +154,24 @@ Current full test suite: **70 tests passed**. Initial Ring validation scored 101
 minutes: 7 rule alerts across 4 minutes (R1: 4; R2: 3; R3: 0). The 117 final-test
 minutes remain unscored. No thresholds were tuned or accuracy metrics calculated.
 See [docs/detection.md](docs/detection.md) for policies, outputs and limitations.
+
+The [packet-level validation review](docs/validation_review.md) explains all four
+new-IP alerts as observed NTP exchanges following time-pool DNS answers, and
+confirms the three connection alerts count distinct port-443 starts. These are
+plausible ordinary-service explanations, not independent benign/attack labels.
+Follow-up tracing confirmed all 12 R2 sessions completed TCP handshakes, carried
+TLS application data both ways, and had acknowledged FINs from both endpoints;
+four packets had retransmission flags, and no TCP resets were observed.
+Thresholds and the allowlist remain unchanged; final-test scoring has not begun.
+
+## Final-test result
+
+The later frozen final run scored all **117 reserved test minutes** with unchanged
+settings: **8 rule alerts across 4 minutes** (R1: 3; R2: 4; R3: 1), and 113
+minutes with no rule triggered. No attack-detection accuracy metrics were
+calculated because independent labels are unavailable. See
+[docs/final_test.md](docs/final_test.md) for frozen settings, checks, artifacts,
+and limitations. Earlier validation sections describe the pre-final stage.
 
 ## Dataset source and provenance
 

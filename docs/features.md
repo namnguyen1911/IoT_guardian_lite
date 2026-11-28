@@ -45,6 +45,8 @@ summary. No matching packets is an error. No device identity is inferred from IP
 | `protocol_counts_json` | JSON object of mutually exclusive categories: TCP, UDP, ICMP, OTHER_IP, ARP, OTHER_ETHERNET. Both directions. |
 | `destination_ports_json` | JSON object mapping destination-port strings to outbound TCP/UDP packet counts. TCP and UDP counts sharing a port number are combined. |
 | `new_connection_count` | Unique outbound TCP SYN-without-ACK 5-tuples per window. UDP excluded. |
+| `inbound_syn_count` | Every inbound TCP SYN-without-ACK packet whose Ethernet destination is the selected device. Repeats count separately; SYN/ACK, ACK-only packets and UDP are excluded. |
+| `arp_sender_claims_json` | Sorted list of `{ip, mac, count}` ARP sender claims from conventional Ethernet/IPv4 requests and replies. Repeats count separately; target-IP references do not imply ownership. |
 | `interpacket_mean_ms` | Mean gap between chronological attributed packets within this window, in milliseconds. CSV blank (null) for one packet. |
 | `data_source_type` | Explicit real/synthetic marker, supplied by the caller; default real. Not a normal/attack label. |
 

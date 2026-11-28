@@ -9,6 +9,7 @@ from .pcap_reader import CaptureError, inspect_capture
 from .feature_extractor import extract_features, export_features
 from .baseline import train_baseline, export_baseline
 from .detector import detect_features, export_detection
+from .arp import parse_trusted_arguments
 
 
 def main(argv=None):
@@ -34,7 +35,10 @@ def main(argv=None):
     train.add_argument("--volume-sigma", type=float, default=3.0)
     train.add_argument("--min-connection-threshold", type=float, default=3)
     train.add_argument("--min-volume-threshold-bytes", type=float, default=1024)
-    detect = commands.add_parser("detect", help="Score held-out feature windows with three explainable rules")
+    train.add_argument("--inbound-syn-sigma", type=float, default=3.0)
+    train.add_argument("--min-inbound-syn-threshold", type=float, default=3)
+    train.add_argument("--trusted-arp", action="append", default=[], help="Explicit evidenced IPv4=MAC mapping for R5; repeatable")
+    detect = commands.add_parser("detect", help="Score held-out feature windows with baseline-supported rules")
     detect.add_argument("--features", required=True)
     detect.add_argument("--baseline", required=True)
     detect.add_argument("--start", required=True, help="Inclusive UTC scoring boundary")
@@ -60,6 +64,9 @@ def main(argv=None):
                 connection_sigma=args.connection_sigma, volume_sigma=args.volume_sigma,
                 min_connection_threshold=args.min_connection_threshold,
                 min_volume_threshold_bytes=args.min_volume_threshold_bytes,
+                inbound_syn_sigma=args.inbound_syn_sigma,
+                min_inbound_syn_threshold=args.min_inbound_syn_threshold,
+                trusted_arp_mappings=parse_trusted_arguments(args.trusted_arp),
             )
             export_baseline(args.out, baseline)
             result = {

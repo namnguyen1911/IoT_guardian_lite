@@ -1,4 +1,4 @@
-"""Three transparent rules for held-out feature windows; no baseline updates."""
+"""Baseline-supported rules for held-out feature windows; no baseline updates."""
 
 import csv
 from datetime import timedelta
@@ -12,6 +12,7 @@ from pathlib import Path
 from .baseline import REQUIRED_COLUMNS, _integer, _iso, utc_boundary
 from .feature_extractor import normalize_device_mac
 from .pcap_reader import CaptureError
+from .arp import trusted_mappings, sender_claims
 
 
 ALERT_COLUMNS = [
@@ -45,12 +46,12 @@ def _load_baseline(path):
     except (OSError, ValueError, UnicodeError) as exc:
         raise CaptureError(f"Cannot read baseline '{path}': {exc}") from exc
     try:
-        if baseline["schema_version"] != 1 or not isinstance(baseline["profiles"], list) or not baseline["profiles"]:
+        if baseline["schema_version"] not in (1, 2, 3) or not isinstance(baseline["profiles"], list) or not baseline["profiles"]:
             raise CaptureError("Unsupported or empty baseline schema.")
         profiles = {}
         intervals = {}
         for p in baseline["profiles"]:
-            if p["schema_version"] != 1:
+            if p["schema_version"] != baseline["schema_version"]:
                 raise CaptureError("Unsupported profile schema.")
             device = normalize_device_mac(p["device_id"])
             width = p["window_seconds"]
@@ -60,10 +61,18 @@ def _load_baseline(path):
             if key in profiles:
                 raise CaptureError("Duplicate device/window-size baseline profile.")
             known = _addresses(p["known_destination_ips"])
-            for feature in ("new_connection_count", "byte_count"):
+            for feature in ("new_connection_count", "byte_count") + (("inbound_syn_count",) if p["schema_version"] >= 2 else ()):
                 stats = p["statistics"][feature]
                 if any(not _finite_nonnegative(stats[name]) for name in ("mean", "std", "threshold")):
                     raise CaptureError("Baseline statistics and thresholds must be finite and nonnegative.")
+            if p["schema_version"] == 3:
+                trusted = trusted_mappings(p["trusted_arp_mappings"])
+                evidence = p["training_arp_claim_counts"]
+                if not trusted or not isinstance(evidence, dict) or set(evidence) != set(trusted):
+                    raise CaptureError("R5 baseline requires explicit mappings and training evidence.")
+                if any(isinstance(v, bool) or not isinstance(v, int) or v <= 0 for v in evidence.values()):
+                    raise CaptureError("R5 training evidence counts must be positive integers.")
+                p = {**p, "trusted_arp_mappings": trusted}
             start, end = utc_boundary(p["training_start_utc"]), utc_boundary(p["training_end_utc"])
             if start >= end:
                 raise CaptureError("Invalid baseline training interval.")
@@ -92,6 +101,11 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
     except ValueError as exc:
         raise CaptureError("Allowlisted destinations must be valid IP addresses or CIDR networks.") from exc
     profiles, training_intervals, baseline_hash = _load_baseline(baseline_path)
+    inbound_enabled = any(m["profile"]["schema_version"] >= 2 for m in profiles.values())
+    arp_enabled = any(m["profile"]["schema_version"] == 3 for m in profiles.values())
+    active_rules = ("R1", "R2", "R3", "R4") if inbound_enabled else ("R1", "R2", "R3")
+    if arp_enabled:
+        active_rules += ("R5",)
     alerts, windows = [], []
     seen = set()
     selected_intervals = {}
@@ -106,6 +120,10 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
                 raise CaptureError("Feature CSV is missing required detector columns.")
             if len(set(reader.fieldnames)) != len(reader.fieldnames):
                 raise CaptureError("Feature CSV contains duplicate column names.")
+            if inbound_enabled and "inbound_syn_count" not in reader.fieldnames:
+                raise CaptureError("R4 baseline requires inbound_syn_count; re-extract the scoring captures.")
+            if arp_enabled and "arp_sender_claims_json" not in reader.fieldnames:
+                raise CaptureError("R5 baseline requires arp_sender_claims_json; re-extract the scoring captures.")
             for line, row in enumerate(reader, start=2):
                 total += 1
                 if None in row or any(row.get(k) is None for k in REQUIRED_COLUMNS):
@@ -135,6 +153,8 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
                     raise CaptureError(f"CSV row {line}: scoring overlaps the device's training period.")
                 connections = _integer(row["new_connection_count"], "new_connection_count", line)
                 byte_count = _integer(row["byte_count"], "byte_count", line)
+                inbound_syn = _integer(row["inbound_syn_count"], "inbound_syn_count", line) if inbound_enabled else None
+                arp_claims = sender_claims(row["arp_sender_claims_json"]) if arp_enabled else {}
                 try:
                     destinations = _addresses(json.loads(row["destination_ips_json"]))
                 except ValueError as exc:
@@ -174,12 +194,22 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
                 for rule, feature, observed, unit in (
                     ("R2", "new_connection_count", connections, "outbound TCP starts"),
                     ("R3", "byte_count", byte_count, "captured bytes"),
-                ):
+                ) + ((("R4", "inbound_syn_count", inbound_syn, "inbound TCP SYN packets"),) if inbound_enabled else ()):
                     stats = profile["statistics"][feature]
                     if observed > stats["threshold"]:
                         alert(rule, observed, stats["mean"], stats["threshold"],
                               f"{observed} {unit} exceed the saved threshold {stats['threshold']}; review this window.",
                               {"feature": feature, "training_mean": stats["mean"], "training_std": stats["std"]})
+                if arp_enabled:
+                    conflicts = [
+                        {"ip": ip, "expected_mac": profile["trusted_arp_mappings"][ip], "observed_mac": mac, "count": count}
+                        for (ip, mac), count in sorted(arp_claims.items())
+                        if ip in profile["trusted_arp_mappings"] and mac != profile["trusted_arp_mappings"][ip]
+                    ]
+                    if conflicts:
+                        alert("R5", sum(c["count"] for c in conflicts), 0, 0,
+                              "ARP sender claims conflict with a saved trusted mapping; verify identity changes.",
+                              {"conflicts": conflicts, "mapping_policy": "explicit configuration; never updated from scoring traffic"})
                 windows.append({**base, "status": "anomaly_for_review" if triggered else "no_rule_triggered",
                                 "is_anomaly": bool(triggered), "triggered_rules_json": json.dumps(triggered)})
     except (OSError, UnicodeError, csv.Error) as exc:
@@ -196,7 +226,8 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
     windows.sort(key=sort_key)
     alerts.sort(key=lambda r: (*sort_key(r), r["rule_id"]))
     summary = {
-        "schema_version": 1, "python_version": platform.python_version(),
+        "schema_version": 3 if arp_enabled else 2 if inbound_enabled else 1, "python_version": platform.python_version(),
+        "active_rules": list(active_rules),
         "features_path": str(features), "features_sha256": feature_hash,
         "baseline_path": str(baseline_path), "baseline_sha256": baseline_hash,
         "selection_start_utc": _iso(start_time), "selection_end_utc_exclusive": _iso(end_time),
@@ -204,7 +235,7 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
         "scored_known_window_count": sum(w["is_anomaly"] is not None for w in windows),
         "unknown_device_window_count": sum(w["is_anomaly"] is None for w in windows),
         "flagged_window_count": sum(w["is_anomaly"] is True for w in windows),
-        "alert_count": len(alerts), "rule_alert_counts": {rule: sum(a["rule_id"] == rule for a in alerts) for rule in ("R1", "R2", "R3")},
+        "alert_count": len(alerts), "rule_alert_counts": {rule: sum(a["rule_id"] == rule for a in alerts) for rule in active_rules},
         "data_source_type": windows[0]["data_source_type"],
         "destination_policy": "novel global unicast IPs only; excludes non-global, multicast, unspecified, reserved, loopback and link-local addresses",
         "allow_destinations": sorted({str(network) for network in allowlist}),
@@ -216,6 +247,10 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
             "Global-address classification follows the installed Python ipaddress library; external DNS is not automatically exempt.",
         ],
     }
+    if not inbound_enabled:
+        summary["warnings"].append("Legacy baseline: R4 inbound SYN detection is disabled; retrain from newly extracted features to enable it.")
+    if not arp_enabled:
+        summary["warnings"].append("R5 ARP conflict detection is disabled; train with explicit evidenced trusted mappings to enable it.")
     return alerts, windows, summary
 
 

@@ -1,6 +1,6 @@
 # Project pipeline and current status
 
-Status checked: November 24, 2026. This page describes actual implementation
+Status checked: November 26, 2026. This page describes actual implementation
 and separates completed work from planned work. Start here for team onboarding.
 
 ## Goal
@@ -20,10 +20,10 @@ flowchart TD
     D["4. Reserve chronological training, validation and test dates — DONE"]
     E["5. Train normal baseline — DONE: 277 training rows"]
     F["6. Implement three detection rules and explanatory alerts — DONE"]
-    G["7. Initial validation scored; review alerts and choose settings — CURRENT"]
-    H["8. Freeze baseline, exclusions and thresholds — PLANNED"]
-    I["9. Score untouched test period — PLANNED"]
-    J["10. Evaluate with independent labels, if available — PLANNED"]
+    G["7. Validation scored and reviewed; retain initial settings — DONE"]
+    H["8. Freeze baseline, exclusions and thresholds — DONE"]
+    I["9. Score reserved test period — DONE"]
+    J["10. Document results; label-based evaluation if supported — CURRENT"]
     K["11. Package CLI, documentation and demo; optional dashboard — PLANNED"]
     L["Obtain trustworthy labels or document synthetic injections — PENDING"]
     A --> B --> C --> D --> E --> F --> G --> H --> I --> J --> K
@@ -31,10 +31,11 @@ flowchart TD
     L --> J
 ```
 
-**We are at step 7.** The detector is implemented and initial validation scoring
-is complete: 7 rule alerts across 4 of 101 minutes. Alert review and any justified
-threshold changes are next. The baseline has not changed. Final test scoring
-and evaluation have not been performed.
+**We are at step 10.** Validation produced 7 alerts across 4 of 101 minutes and
+was packet-reviewed. Initial settings were retained and frozen. Final scoring
+produced 8 alerts across 4 of 117 minutes (R1: 3; R2: 4; R3: 1), with no unknown
+devices. The baseline and thresholds remain unchanged. See `final_test.md`.
+Independent attack labels and quantitative detection evaluation remain unavailable.
 
 ## What happens at each stage
 
@@ -46,9 +47,9 @@ and evaluation have not been performed.
 | 4. Reserve dates | Feature table | Choose chronological date boundaries and keep final test data out of tuning | Training 277 rows; validation 101; testing 117; boundaries below |
 | 5. Train | Only eligible training rows | Union known destinations; calculate means, population standard deviations and initial thresholds | `outputs/ring_baseline.json`; 31 destinations and two numerical thresholds |
 | 6. Detect (done) | Feature rows plus a matching device/window baseline | Implement R1, R2 and R3; reject training overlap for held-out scoring; explain each alert | `detect` command; alerts and one prediction/status per window |
-| 7. Validate (current) | Reserved validation rows and baseline | Initial scoring complete; review alerts and justify settings | 101 minutes scored; 7 alerts across 4 minutes; no tuning yet |
-| 8. Freeze | Reviewed baseline and configuration | Record fixed thresholds, destination exclusions and evaluation design | Planned reproducible final configuration |
-| 9. Test | Untouched reserved test rows and frozen settings | Apply the same rules without retuning on results | Planned final alerts and per-window predictions |
+| 7. Validate (done) | Reserved validation rows and baseline | Scoring and packet review complete; retain initial settings | 101 minutes scored; 7 alerts across 4 minutes; no threshold tuning |
+| 8. Freeze (done) | Reviewed baseline and configuration | Record fixed thresholds, exclusions, source fingerprints and runtime | Local `outputs/final_config.json` |
+| 9. Test (done) | Reserved test rows and frozen settings | Apply the same rules without retuning | 117 minutes; 8 alerts across 4 minutes; completion record saved |
 | 10. Evaluate | Predictions plus trustworthy independent labels | Match capture/device/window keys; compute confusion matrix and defined metrics | Planned metrics only if labels support them; otherwise report detections and limitations |
 | 11. Deliver | Implemented pipeline and verified results | Document reproducible setup, prepare demo/report/slides; optional Streamlit dashboard after CLI | Planned final project package; current README is partial setup documentation |
 
@@ -63,8 +64,8 @@ All dates below are UTC in 2017. End boundaries are exclusive.
 | Purpose | Start inclusive | End exclusive | Active rows | Current use |
 | --- | --- | --- | ---: | --- |
 | Training | March 7 | April 5 | 277 | Used to calculate the saved baseline |
-| Validation | April 5 | April 9 | 101 | Initial scoring complete; alert review/tuning pending |
-| Final test | April 9 | April 14 | 117 | Reserved; no detector scoring or tuning yet |
+| Validation | April 5 | April 9 | 101 | Scored and reviewed; initial settings retained |
+| Final test | April 9 | April 14 | 117 | Scored once using frozen settings; no tuning |
 
 This is a time split of one device recording, not three independent datasets.
 Rows remain in one CSV; the trainer selects the training interval. Separate
@@ -155,10 +156,13 @@ capture, device, UTC window, rule, observed value, threshold and explanation.
 | `docs/features.md` | Exact feature meanings and limitations |
 | `docs/baseline.md` | Training settings, split dates and results |
 | `docs/detection.md` | Detection policies and actual initial validation alerts |
+| `docs/validation_review.md` | Per-minute packet evidence, interpretation and configuration status |
+| `docs/final_test.md` | Frozen final scoring result, checks and evaluation limitations |
 | `data/raw/` | Local original dataset and separate converted Ring copy; ignored by Git |
 | `data/processed/ring_60s.csv` | Locally generated feature table; ignored by Git |
 | `outputs/ring_baseline.json` | Locally generated baseline; ignored by Git |
 | `outputs/ring_validation/` | Local initial validation alerts, predictions and metadata; ignored by Git |
+| `outputs/ring_final_test/` | Local final alerts, predictions, metadata and completion record; ignored by Git |
 
 GitHub contains source, tests and documentation. Teammates must acquire the data
 and regenerate outputs using README commands; those large/local artifacts are
@@ -167,8 +171,9 @@ the application itself uses Python/Scapy for its implemented processing.
 
 ## Immediate handoff
 
-Review the four flagged validation minutes in `outputs/ring_validation/`.
-Determine what evidence can explain the destination and connection alerts; do
-not call them confirmed false positives or attacks without labels. Document any
-justified settings changes, then freeze settings before final test scoring.
+Read `docs/final_test.md`. Scoring is complete with unchanged settings; label-based
+evaluation is not. Decide whether trustworthy independent labels can be obtained,
+whether separate documented synthetic experiments are appropriate, or whether
+to report the absence of measured attack-detection performance. Do not retune
+from the final results and describe this same period as a new untouched test.
 Additional application coding remains subject to the project owner's permission.
