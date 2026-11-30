@@ -139,4 +139,4 @@ def test_cli_extract_train_detect_incoming_flood(tmp_path, capsys):
     assert main(["detect", "--features", str(features), "--baseline", str(baseline),
                  "--start", "1970-01-02", "--end", "1970-01-03", "--out", str(tmp_path / "alerts.csv")]) == 0
     summary = json.loads(capsys.readouterr().out)
-    assert summary["rule_alert_counts"] == {"R1": 0, "R2": 0, "R3": 0, "R4": 1}
+    assert summary["rule_alert_counts"] == {"R1": 0, "R2": 0, "R3": 0, "R4": 1, "R6": 0, "R7": 0, "R8": 0}

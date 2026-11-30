@@ -1,0 +1,2022 @@
+{
+  "configuration": {
+    "arp_conflict_threshold": 0,
+    "connection_sigma": 3.0,
+    "icmp_echo_sigma": 3.0,
+    "inbound_syn_sigma": 3.0,
+    "min_connection_threshold": 3,
+    "min_inbound_icmp_echo_threshold": 3,
+    "min_inbound_syn_threshold": 3,
+    "min_inbound_udp_threshold": 3,
+    "min_outbound_snmp_response_threshold": 3.0,
+    "min_training_windows": 30,
+    "min_volume_threshold_bytes": 1024,
+    "snmp_response_sigma": 3.0,
+    "threshold_method": "max(floor, mean + sigma * population_std)",
+    "threshold_trigger": "observed > threshold",
+    "trusted_arp_mappings": {
+      "192.168.1.1": "14:cc:20:51:33:ea"
+    },
+    "udp_sigma": 3.0,
+    "volume_sigma": 3.0,
+    "zero_variance_fallback": "max(floor, mean)"
+  },
+  "profiles": [
+    {
+      "device_id": "ec:1a:59:83:28:11",
+      "known_destination_ips": [
+        "129.132.2.21",
+        "132.163.4.102",
+        "174.129.217.97",
+        "184.73.174.14",
+        "184.73.191.189",
+        "192.168.1.1",
+        "192.168.1.192",
+        "192.168.1.196",
+        "192.168.1.223",
+        "192.168.1.248",
+        "224.0.0.22",
+        "239.255.255.250",
+        "255.255.255.255"
+      ],
+      "schema_version": 6,
+      "statistics": {
+        "byte_count": {
+          "mean": 110283.4079497908,
+          "std": 28900.717956923272,
+          "threshold": 196985.5618205606
+        },
+        "inbound_icmp_echo_request_count": {
+          "mean": 0,
+          "std": 0.0,
+          "threshold": 3
+        },
+        "inbound_syn_count": {
+          "mean": 0.29916317991631797,
+          "std": 3.281181178683556,
+          "threshold": 10.142706715966986
+        },
+        "inbound_udp_count": {
+          "mean": 7.847280334728033,
+          "std": 3.7705785335804634,
+          "threshold": 19.159015935469423
+        },
+        "new_connection_count": {
+          "mean": 13.573221757322175,
+          "std": 5.826454105590083,
+          "threshold": 31.052584074092422
+        },
+        "outbound_snmp_response_count": {
+          "mean": 0,
+          "std": 0.0,
+          "threshold": 3.0
+        }
+      },
+      "training_arp_claim_counts": {
+        "192.168.1.1": 734
+      },
+      "training_capture_ids": [
+        "unsw-wemo-18-05-31"
+      ],
+      "training_end_utc": "2018-05-31T08:00:00Z",
+      "training_start_utc": "2018-05-31T00:01:00Z",
+      "training_window_count": 478,
+      "training_windows": [
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:24:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T00:59:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:00:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T01:59:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:00:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:24:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T02:59:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:00:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:24:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T03:59:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:00:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:24:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T04:59:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:00:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:24:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T05:59:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:00:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:24:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T06:59:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:00:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:01:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:02:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:03:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:04:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:05:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:06:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:07:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:08:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:09:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:10:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:11:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:12:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:13:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:14:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:15:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:16:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:17:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:18:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:19:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:20:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:21:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:22:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:23:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:24:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:25:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:26:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:27:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:28:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:29:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:30:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:31:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:32:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:33:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:34:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:35:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:36:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:37:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:38:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:39:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:40:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:41:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:42:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:43:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:44:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:45:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:46:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:47:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:48:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:49:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:50:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:51:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:52:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:53:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:54:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:55:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:56:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:57:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:58:00Z"
+        },
+        {
+          "capture_id": "unsw-wemo-18-05-31",
+          "window_start_utc": "2018-05-31T07:59:00Z"
+        }
+      ],
+      "trusted_arp_mappings": {
+        "192.168.1.1": "14:cc:20:51:33:ea"
+      },
+      "window_seconds": 60
+    }
+  ],
+  "schema_version": 6,
+  "training_provenance": {
+    "data_source_type": "real",
+    "excluded_window_count": 0,
+    "features_path": "data\\processed\\wemo_frozen_r8\\train_60s.csv",
+    "features_sha256": "3a59c3f60fb1781ee4597f229594ce64c0fd5e2591bfc1f6cdcaf56770fae610",
+    "input_window_count": 478,
+    "normal_source": "UNSW supplied Benign/18-05-31.pcap Wemo MAC selection; folder designation only, not independently certified clean.",
+    "selected_window_count": 478,
+    "selection_end_utc_exclusive": "2018-05-31T08:00:00Z",
+    "selection_start_utc": "2018-05-31T00:01:00Z"
+  },
+  "warnings": [
+    "Normal eligibility is based on the supplied provenance statement, not verified by the trainer.",
+    "Statistics describe active windows only; absent windows were not added as zeros.",
+    "Short or sparse baselines can miss periodic behavior; window count does not establish continuous coverage.",
+    "Thresholds are initial configurable assumptions, not validated attack-detection guarantees."
+  ]
+}

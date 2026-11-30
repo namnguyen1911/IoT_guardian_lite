@@ -33,6 +33,8 @@ applied to excluded training or final-test rows.
 | R3 | `byte_count > saved volume threshold` | Observed bytes, training mean/std and threshold |
 | R4 (schema 2) | `inbound_syn_count > saved inbound SYN threshold` | Incoming SYN packet count including repeats, training mean/std and threshold |
 | R5 (schema 3) | At least one ARP sender claim conflicts with an explicitly saved trusted IP/MAC mapping | Expected and observed identities plus conflicting claim counts |
+| R6 (schema 4) | `inbound_udp_count > saved UDP threshold` | Incoming UDP packet count, training mean/std and threshold; repeated packets count individually |
+| R7 (schema 5) | `inbound_icmp_echo_request_count > saved echo threshold` | Incoming IPv4 type 8/code 0 count and training statistics; high echo activity is not proof of a particular exploit |
 
 Equality does not trigger R2/R3. Counts already follow the extractor's outbound
 TCP-SYN approximation; UDP packets are not treated as connections. Byte counts
@@ -135,3 +137,5 @@ CSV values/thresholds, checked all output dates, confirmed alert-to-window
 aggregation, and verified the baseline SHA-256 stayed unchanged. The final run
 above supersedes preliminary flat `outputs/ring_validation_alerts.*` files from
 the same implementation session; both runs yielded the same alert counts.
+
+Schema-6 baselines add R8 for unusual outgoing SNMP response counts. The default floor is 3 and triggering is strict `observed > threshold`. Legitimate management can trigger it; see [SNMP response scope and configuration](snmp_responses.md). Older baselines keep R8 disabled.

@@ -46,7 +46,7 @@ def _load_baseline(path):
     except (OSError, ValueError, UnicodeError) as exc:
         raise CaptureError(f"Cannot read baseline '{path}': {exc}") from exc
     try:
-        if baseline["schema_version"] not in (1, 2, 3) or not isinstance(baseline["profiles"], list) or not baseline["profiles"]:
+        if baseline["schema_version"] not in (1, 2, 3, 4, 5, 6) or not isinstance(baseline["profiles"], list) or not baseline["profiles"]:
             raise CaptureError("Unsupported or empty baseline schema.")
         profiles = {}
         intervals = {}
@@ -61,11 +61,15 @@ def _load_baseline(path):
             if key in profiles:
                 raise CaptureError("Duplicate device/window-size baseline profile.")
             known = _addresses(p["known_destination_ips"])
-            for feature in ("new_connection_count", "byte_count") + (("inbound_syn_count",) if p["schema_version"] >= 2 else ()):
+            for feature in (("new_connection_count", "byte_count")
+                            + (("inbound_syn_count",) if p["schema_version"] >= 2 else ())
+                            + (("inbound_udp_count",) if p["schema_version"] >= 4 else ())
+                            + (("inbound_icmp_echo_request_count",) if p["schema_version"] >= 5 else ())
+                            + (("outbound_snmp_response_count",) if p["schema_version"] >= 6 else ())):
                 stats = p["statistics"][feature]
                 if any(not _finite_nonnegative(stats[name]) for name in ("mean", "std", "threshold")):
                     raise CaptureError("Baseline statistics and thresholds must be finite and nonnegative.")
-            if p["schema_version"] == 3:
+            if p["schema_version"] == 3 or (p["schema_version"] >= 4 and "trusted_arp_mappings" in p):
                 trusted = trusted_mappings(p["trusted_arp_mappings"])
                 evidence = p["training_arp_claim_counts"]
                 if not trusted or not isinstance(evidence, dict) or set(evidence) != set(trusted):
@@ -102,10 +106,19 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
         raise CaptureError("Allowlisted destinations must be valid IP addresses or CIDR networks.") from exc
     profiles, training_intervals, baseline_hash = _load_baseline(baseline_path)
     inbound_enabled = any(m["profile"]["schema_version"] >= 2 for m in profiles.values())
-    arp_enabled = any(m["profile"]["schema_version"] == 3 for m in profiles.values())
+    arp_enabled = any(m["profile"]["schema_version"] >= 3 and m["profile"].get("trusted_arp_mappings") for m in profiles.values())
+    udp_enabled = any(m["profile"]["schema_version"] >= 4 for m in profiles.values())
+    icmp_enabled = any(m["profile"]["schema_version"] >= 5 for m in profiles.values())
+    snmp_enabled = any(m["profile"]["schema_version"] >= 6 for m in profiles.values())
     active_rules = ("R1", "R2", "R3", "R4") if inbound_enabled else ("R1", "R2", "R3")
     if arp_enabled:
         active_rules += ("R5",)
+    if udp_enabled:
+        active_rules += ("R6",)
+    if icmp_enabled:
+        active_rules += ("R7",)
+    if snmp_enabled:
+        active_rules += ("R8",)
     alerts, windows = [], []
     seen = set()
     selected_intervals = {}
@@ -124,6 +137,12 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
                 raise CaptureError("R4 baseline requires inbound_syn_count; re-extract the scoring captures.")
             if arp_enabled and "arp_sender_claims_json" not in reader.fieldnames:
                 raise CaptureError("R5 baseline requires arp_sender_claims_json; re-extract the scoring captures.")
+            if udp_enabled and "inbound_udp_count" not in reader.fieldnames:
+                raise CaptureError("R6 baseline requires inbound_udp_count; re-extract the scoring captures.")
+            if icmp_enabled and "inbound_icmp_echo_request_count" not in reader.fieldnames:
+                raise CaptureError("R7 baseline requires inbound_icmp_echo_request_count; re-extract the scoring captures.")
+            if snmp_enabled and "outbound_snmp_response_count" not in reader.fieldnames:
+                raise CaptureError("R8 baseline requires outbound_snmp_response_count; re-extract the scoring captures.")
             for line, row in enumerate(reader, start=2):
                 total += 1
                 if None in row or any(row.get(k) is None for k in REQUIRED_COLUMNS):
@@ -155,6 +174,9 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
                 byte_count = _integer(row["byte_count"], "byte_count", line)
                 inbound_syn = _integer(row["inbound_syn_count"], "inbound_syn_count", line) if inbound_enabled else None
                 arp_claims = sender_claims(row["arp_sender_claims_json"]) if arp_enabled else {}
+                inbound_udp = _integer(row["inbound_udp_count"], "inbound_udp_count", line) if udp_enabled else None
+                inbound_icmp = _integer(row["inbound_icmp_echo_request_count"], "inbound_icmp_echo_request_count", line) if icmp_enabled else None
+                outbound_snmp = _integer(row["outbound_snmp_response_count"], "outbound_snmp_response_count", line) if snmp_enabled else None
                 try:
                     destinations = _addresses(json.loads(row["destination_ips_json"]))
                 except ValueError as exc:
@@ -210,6 +232,26 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
                         alert("R5", sum(c["count"] for c in conflicts), 0, 0,
                               "ARP sender claims conflict with a saved trusted mapping; verify identity changes.",
                               {"conflicts": conflicts, "mapping_policy": "explicit configuration; never updated from scoring traffic"})
+                if udp_enabled:
+                    stats = profile["statistics"]["inbound_udp_count"]
+                    if inbound_udp > stats["threshold"]:
+                        alert("R6", inbound_udp, stats["mean"], stats["threshold"],
+                              f"{inbound_udp} inbound UDP packets exceed the saved threshold {stats['threshold']}; review this window.",
+                              {"feature": "inbound_udp_count", "training_mean": stats["mean"], "training_std": stats["std"]})
+                if icmp_enabled:
+                    stats = profile["statistics"]["inbound_icmp_echo_request_count"]
+                    if inbound_icmp > stats["threshold"]:
+                        alert("R7", inbound_icmp, stats["mean"], stats["threshold"],
+                              f"{inbound_icmp} inbound IPv4 ICMP echo requests exceed the saved threshold {stats['threshold']}; review this window.",
+                              {"feature": "inbound_icmp_echo_request_count", "training_mean": stats["mean"], "training_std": stats["std"],
+                               "scope": "IPv4 ICMP type 8 code 0 only; high request count does not identify a specific exploit"})
+                if snmp_enabled:
+                    stats = profile["statistics"]["outbound_snmp_response_count"]
+                    if outbound_snmp > stats["threshold"]:
+                        alert("R8", outbound_snmp, stats["mean"], stats["threshold"],
+                              "Unusual outgoing SNMP response activity; review legitimate management as well as attack traffic.",
+                              {"feature": "outbound_snmp_response_count", "training_mean": stats["mean"], "training_std": stats["std"],
+                               "scope": "decoded plain SNMPv1/v2c UDP responses, including local destinations; not confirmed attacks"})
                 windows.append({**base, "status": "anomaly_for_review" if triggered else "no_rule_triggered",
                                 "is_anomaly": bool(triggered), "triggered_rules_json": json.dumps(triggered)})
     except (OSError, UnicodeError, csv.Error) as exc:
@@ -226,7 +268,7 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
     windows.sort(key=sort_key)
     alerts.sort(key=lambda r: (*sort_key(r), r["rule_id"]))
     summary = {
-        "schema_version": 3 if arp_enabled else 2 if inbound_enabled else 1, "python_version": platform.python_version(),
+        "schema_version": 6 if snmp_enabled else 5 if icmp_enabled else 4 if udp_enabled else 3 if arp_enabled else 2 if inbound_enabled else 1, "python_version": platform.python_version(),
         "active_rules": list(active_rules),
         "features_path": str(features), "features_sha256": feature_hash,
         "baseline_path": str(baseline_path), "baseline_sha256": baseline_hash,
@@ -251,6 +293,12 @@ def detect_features(features, baseline_path, *, start, end, allow_destinations=(
         summary["warnings"].append("Legacy baseline: R4 inbound SYN detection is disabled; retrain from newly extracted features to enable it.")
     if not arp_enabled:
         summary["warnings"].append("R5 ARP conflict detection is disabled; train with explicit evidenced trusted mappings to enable it.")
+    if not udp_enabled:
+        summary["warnings"].append("R6 incoming UDP detection is disabled; retrain from newly extracted features to enable it.")
+    if not icmp_enabled:
+        summary["warnings"].append("R7 incoming IPv4 echo-request detection is disabled; retrain from newly extracted features to enable it.")
+    if not snmp_enabled:
+        summary["warnings"].append("R8 outgoing SNMP response detection is disabled; retrain from newly extracted features to enable it.")
     return alerts, windows, summary
 
 

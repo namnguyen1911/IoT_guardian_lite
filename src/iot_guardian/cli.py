@@ -37,6 +37,12 @@ def main(argv=None):
     train.add_argument("--min-volume-threshold-bytes", type=float, default=1024)
     train.add_argument("--inbound-syn-sigma", type=float, default=3.0)
     train.add_argument("--min-inbound-syn-threshold", type=float, default=3)
+    train.add_argument("--udp-sigma", type=float, default=3.0)
+    train.add_argument("--min-inbound-udp-threshold", type=float, default=3)
+    train.add_argument("--icmp-echo-sigma", type=float, default=3.0)
+    train.add_argument("--min-inbound-icmp-echo-threshold", type=float, default=3)
+    train.add_argument("--snmp-response-sigma", type=float, default=3.0)
+    train.add_argument("--min-outbound-snmp-response-threshold", type=float, default=3)
     train.add_argument("--trusted-arp", action="append", default=[], help="Explicit evidenced IPv4=MAC mapping for R5; repeatable")
     detect = commands.add_parser("detect", help="Score held-out feature windows with baseline-supported rules")
     detect.add_argument("--features", required=True)
@@ -67,6 +73,11 @@ def main(argv=None):
                 inbound_syn_sigma=args.inbound_syn_sigma,
                 min_inbound_syn_threshold=args.min_inbound_syn_threshold,
                 trusted_arp_mappings=parse_trusted_arguments(args.trusted_arp),
+                udp_sigma=args.udp_sigma, min_inbound_udp_threshold=args.min_inbound_udp_threshold,
+                icmp_echo_sigma=args.icmp_echo_sigma,
+                min_inbound_icmp_echo_threshold=args.min_inbound_icmp_echo_threshold,
+                snmp_response_sigma=args.snmp_response_sigma,
+                min_outbound_snmp_response_threshold=args.min_outbound_snmp_response_threshold,
             )
             export_baseline(args.out, baseline)
             result = {

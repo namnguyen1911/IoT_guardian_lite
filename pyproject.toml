@@ -9,6 +9,13 @@ description = "Offline IoT traffic inspection"
 requires-python = ">=3.11"
 dependencies = ["scapy==2.8.0"]
 
+[project.scripts]
+iot-guardian = "iot_guardian.cli:main"
+iot-guardian-ui = "iot_guardian_ui.server:main"
+
+[tool.setuptools.package-data]
+iot_guardian_ui = ["static/*", "demo/*"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

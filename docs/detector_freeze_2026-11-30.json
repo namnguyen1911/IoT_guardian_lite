@@ -1,0 +1,94 @@
+{
+  "status": "frozen_before_new_device_scoring",
+  "created_utc": "2026-11-30T18:24:17.071590+00:00",
+  "user_date": "2026-11-30",
+  "device": "Wemo motion sensor",
+  "device_MAC": "ec:1a:59:83:28:11",
+  "expected_IP_from_existing_inventory": "192.168.1.165",
+  "source_sha256": {
+    "src\\iot_guardian\\arp.py": "c1796424bdef4b9edbebc98881a02a5b8f6d5c560e9567298d33bae419b4b4a0",
+    "src\\iot_guardian\\baseline.py": "28aacc3c6ade2bc8a6cb9332fcb28f401b2da078f34c78c5ed2814140a05dca8",
+    "src\\iot_guardian\\cli.py": "c7f1d80348bf87f6af07c94aaf78b6cda7e670a542a100d6341f8242bc59d281",
+    "src\\iot_guardian\\detector.py": "5053d7b90db159965ba6bc6142594470bd8b215b677489d2a30cbbfc9b2eb397",
+    "src\\iot_guardian\\feature_extractor.py": "f7a6bb8b11efbf9c9205f03bcbadba4d432e392fd7a5b12a9271c2e4cc05a644",
+    "src\\iot_guardian\\pcap_reader.py": "58ae87670818a078207823fb0b9cede82b6b54fea7a70b028824a613ea813e72",
+    "src\\iot_guardian\\snmp.py": "8ec4c1b23b7d0d046d4ab0154bf234d7a6a07c3fb282dddf9d9d68b4d21f58a3",
+    "src\\iot_guardian\\__init__.py": "878b4b6a32c60efe30d6a0e0f9ae1bc457c2738df38d683cb77d5a5bd9c8619c",
+    "tests\\test_arp_conflicts.py": "5d8290eb2de3aaba72d6b57006a6cf823ae78c4873d4e4b8baa70c8fbef39e9b",
+    "tests\\test_baseline.py": "29c1e6294445899d84a1ac0c41c13f2ccbc181cc36b41c5d7c6635c57f1e72a3",
+    "tests\\test_detector.py": "de256159ac29d6b392a8a08e98ce9eadae37e5a72563680c82d5f37c9121fd29",
+    "tests\\test_features.py": "58f33b4a0ed5269acbb974fca6fd02d660fcf063c4ca649b4df72b55fcfc14db",
+    "tests\\test_icmp_echo.py": "014bb51ab855ded706fcf8c499d82990d7328ca60bf5652b0d95b9b82ad48916",
+    "tests\\test_inbound_syn.py": "31e31a4d48eafea29af1e81c3082c7ecd5187fcee2ae81eb739a7e296fbb829c",
+    "tests\\test_inbound_udp.py": "58bc4444f8d66b4029a236a163cfa8f8268f030cbf3679a0708d61d6d932ec28",
+    "tests\\test_reader.py": "23a9fdbc9deafcad5b88b6e2d8698d7432f7eef0033d4bfd95b467c3642643d2",
+    "tests\\test_snmp_response.py": "dc9f03e867a72c8045a36c8c4f9ecc949ef0215f036bbb4d4d618ad9405ac0f1",
+    "pyproject.toml": "6494a7db6122ed4bd254316803da7e744c295aba804ea217b1d72a57c5d3fc1c"
+  },
+  "python": "3.15.2",
+  "scapy": "2.8.0",
+  "tests_passed": 124,
+  "frozen_rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8"
+  ],
+  "frozen_configuration": {
+    "arp_conflict_threshold": 0,
+    "connection_sigma": 3.0,
+    "icmp_echo_sigma": 3.0,
+    "inbound_syn_sigma": 3.0,
+    "min_connection_threshold": 3,
+    "min_inbound_icmp_echo_threshold": 3,
+    "min_inbound_syn_threshold": 3,
+    "min_inbound_udp_threshold": 3,
+    "min_outbound_snmp_response_threshold": 3.0,
+    "min_training_windows": 30,
+    "min_volume_threshold_bytes": 1024,
+    "snmp_response_sigma": 3.0,
+    "threshold_method": "max(floor, mean + sigma * population_std)",
+    "threshold_trigger": "observed > threshold",
+    "trusted_arp_mappings": {
+      "192.168.1.1": "14:cc:20:51:33:ea"
+    },
+    "udp_sigma": 3.0,
+    "volume_sigma": 3.0,
+    "zero_variance_fallback": "max(floor, mean)"
+  },
+  "Samsung_baseline_reference_sha256": "c667f89553663740533475ea8e9d5095f487d634ace74f01bc50610e506610d4",
+  "training_policy": "Learn separate Wemo statistics/destinations from normal May31 00:01-08:00 UTC only; reuse fixed hyperparameters, not Samsung learned statistics. Verify saved router mapping against Wemo training ARP sender claims.",
+  "selection_before_scoring": {
+    "train": "May31 00:01-08:00 UTC",
+    "validation": "May31 08:00-10:00 UTC",
+    "benign_test": "May31 10:00-13:23 UTC",
+    "final_benign_file": "Benign/18-06-09.pcap",
+    "primary_attack_files": [
+      "18-06-02.pcap",
+      "18-06-03.pcap",
+      "18-06-05.pcap",
+      "18-06-06.pcap"
+    ],
+    "secondary_previously_screened_attack_file": "18-06-01.pcap"
+  },
+  "execution_order": [
+    "train",
+    "validation",
+    "benign_test",
+    "final_benign",
+    "primary_attack",
+    "secondary_attack",
+    "packet_evidence_review"
+  ],
+  "tuning_policy": "No application, rule, floor, sigma, destination exclusion or allowlist changes. Preserve all flags and misses.",
+  "limitations": [
+    "Device identities and some inventory counts were previously examined. June1 Wemo attack-period traffic had a coarse inventory check.",
+    "Primary attack recordings were previously used for Samsung development; this is additional-device transfer within the same testbed, not a wholly new dataset or prospective blind trial.",
+    "Benign status is supplied folder designation; unannotated mixed traffic remains unknown.",
+    "No UI work is included."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "description": "Real derived metadata from the recorded frozen Wemo evaluation. No packet payloads or synthetic predictions.",
+  "original_report": "docs/wemo_frozen_detector_evaluation.txt",
+  "detector_source_sha256": {
+    "src/iot_guardian/arp.py": "c1796424bdef4b9edbebc98881a02a5b8f6d5c560e9567298d33bae419b4b4a0",
+    "src/iot_guardian/baseline.py": "28aacc3c6ade2bc8a6cb9332fcb28f401b2da078f34c78c5ed2814140a05dca8",
+    "src/iot_guardian/cli.py": "c7f1d80348bf87f6af07c94aaf78b6cda7e670a542a100d6341f8242bc59d281",
+    "src/iot_guardian/detector.py": "5053d7b90db159965ba6bc6142594470bd8b215b677489d2a30cbbfc9b2eb397",
+    "src/iot_guardian/feature_extractor.py": "f7a6bb8b11efbf9c9205f03bcbadba4d432e392fd7a5b12a9271c2e4cc05a644",
+    "src/iot_guardian/pcap_reader.py": "58ae87670818a078207823fb0b9cede82b6b54fea7a70b028824a613ea813e72",
+    "src/iot_guardian/snmp.py": "8ec4c1b23b7d0d046d4ab0154bf234d7a6a07c3fb282dddf9d9d68b4d21f58a3",
+    "src/iot_guardian/__init__.py": "878b4b6a32c60efe30d6a0e0f9ae1bc457c2738df38d683cb77d5a5bd9c8619c"
+  },
+  "source_baseline_sha256": "e81f87392abf21144f4a28881e0a11c31068aaba6394e6d3cdfae3764b44de82",
+  "data_sha256": {
+    "baseline.json": "e81f87392abf21144f4a28881e0a11c31068aaba6394e6d3cdfae3764b44de82",
+    "evaluation.json": "a86a98f9433d43cf984f68440b811c17a4ca28d883342f2cf031b0bed1322e6c",
+    "evaluation_features.csv": "024ddc08a41285a054ec21eb21dff3583fc513b5b77d311b358116f2e3fd63b3",
+    "labels.csv": "6ca0a95691e53dab79c07af93e594f4c9ffc4890cbc43461795dfeeb5451ee22",
+    "normal_training.csv": "3a59c3f60fb1781ee4597f229594ce64c0fd5e2591bfc1f6cdcaf56770fae610"
+  },
+  "metrics_definition": "Supplied minute labels, joined by capture/device/time/window. Not malicious-packet accuracy. Precision and accuracy depend on sample class balance."
+}

@@ -1,0 +1,71 @@
+NORMAL OUTGOING SNMP INVESTIGATION
+Date: 2026-11-29
+
+1. PROJECT CONTEXT
+IoT Guardian Lite checks one-minute network summaries for unusual behavior. Our current Samsung camera detector has seven rules. We are investigating evidence before deciding whether to add another rule. This study adds no rule, changes no threshold, and retrains nothing.
+
+2. QUESTION
+Thirteen attack-labeled minutes contained outgoing SNMP responses, but their only existing alert came from unrelated camera messaging traffic. Before proposing an outgoing SNMP rule, we checked whether similar SNMP responses occur in additional recordings labeled benign.
+
+3. DATA AND DEVICE
+Camera MAC: 00:16:6c:ab:6b:88. Main observed IPv4 address: 192.168.1.248.
+Dataset folder: data/raw/UNSW_IoT_Attack/Benign/.
+Recordings: 18-05-28.pcap, 18-05-29.pcap, 18-05-30.pcap. These originals are PCAPNG despite their .pcap names.
+These dates were previously inspected for UDP/ICMP behavior. They are development evidence, not an untouched final test.
+
+4. WHAT THE INVESTIGATION DID
+a. Read each original recording to physical end, including all devices.
+b. Select Ethernet frames with the camera MAC as sender or receiver.
+c. Identify outgoing versus incoming traffic using the Ethernet sender MAC.
+d. Inspect direct IPv4 and IPv6 UDP. Check standard SNMP ports 161/162 and try decoding plausible plain ASN.1 SNMP payloads on other UDP ports.
+e. Count decoded SNMP response messages separately from requests and other messages.
+f. Organize camera activity into UTC one-minute rows and reuse the previous study boundary selection. Exclude four partial file-edge rows from aggregate normal-minute results. Do not fill missing activity with artificial zero rows.
+g. Match every camera-minute packet count to the earlier extraction, verify source sizes/timestamps and record counts, and preserve decoder errors/warnings.
+
+5. RESULTS
+Date         Complete active minutes   Outgoing UDP   Outgoing decoded SNMP responses
+18-05-28.pcap       1,400                 37,123       0
+18-05-29.pcap       1,438                 32,466       0
+18-05-30.pcap       1,439                 32,587       0
+TOTAL                   4,277                102,176       0
+
+All three files: zero outgoing packets using source port 161, destination port 161, or involving port 162. Zero candidate packets met either the standard-port or plausible plain-SNMP payload checks, in either direction. No decoding warnings or errors were recorded. The candidate packet CSV therefore contains only its header.
+All 4,281 retained camera-minute rows, including the four excluded edge rows, contained zero decoded outgoing SNMP responses.
+The camera sent plenty of UDP traffic: finding zero SNMP was not simply a result of having no outgoing UDP activity.
+Full files read: 14,873,582 packet records. All source record counts and per-minute camera counts matched the earlier study.
+
+6. COMPARISON WITH THE PREVIOUS ATTACK-PERIOD INVESTIGATION
+The 13 unresolved minutes contained 994 decoded SNMPv2c response messages in total, with 10 to 288 responses per minute.
+Observed flow: 192.168.1.248:161 -> 192.168.1.175:5000. The destination is local.
+Those minutes had zero incoming UDP packets and total byte counts below R3. Their R1 alert concerned unrelated camera-service traffic; it was not a direct SNMP detection.
+The original multi-device June 2 capture also contained the same 994 outgoing response frames and no matching incoming IPv4 SNMP requests in those windows. Our camera filter did not remove those matching requests. This does not establish how the responses were generated or prove physical sender identity.
+The earlier May 31 normal check covered 802 complete normal minutes and found zero IPv4 UDP packets involving port 161. Its search scope was narrower than this new study; do not describe it as the same comprehensive check.
+
+7. WHAT THIS MEANS IN SIMPLE WORDS
+During these three normal recordings, the camera talked a lot using UDP, but we did not see the SNMP response behavior found in the 13 attack-labeled minutes. That makes outgoing SNMP responses a reasonable candidate signal to study for this camera.
+It does not mean SNMP itself is malicious. An administrator can legitimately ask a device for information using SNMP. These recordings do not tell us how often that legitimate management would happen elsewhere.
+
+8. LIMITATIONS
+Normal is the dataset designation, not an independent guarantee for every packet. MAC/IP observations do not authenticate the physical source.
+Only complete active minutes are included in the 4,277-minute aggregate. No claim of continuous camera recording or continuous zero activity between packets is made.
+The protocol search covers direct UDP and conventional plain SNMP syntax. It is not a complete census of encrypted, tunneled, alternate-transport, fragmented, extension-header, or unusually encoded SNMP traffic. No noninitial UDP fragments or unsupported VLAN frames were observed in the reported complete-minute selection.
+Raw source identity was checked by file size, modification time, record count, and full reader consumption; full cryptographic hashes of these multi-gigabyte raw files were not computed for this study.
+These normal dates and attack cases have been inspected. A future rule evaluated against them produces development results, not independent final accuracy.
+Zero observed normal SNMP examples cannot calibrate tolerance for legitimate SNMP management. No detection percentage, final accuracy, or selected threshold follows from this study alone.
+
+9. WHAT CHANGED AND WHAT DID NOT
+Added an investigation script and evidence under outputs/samsung_normal_snmp_review/.
+Application source hashes, current baseline hash, and all artifact hashes recorded in the R7 completion record were verified unchanged. No new software tests were needed for this analysis-only work.
+R1-R7, including the owner-requested unchanged R6, remain as before. No R8 exists.
+
+10. NEXT TASK
+Agree on the scope and design of an outgoing SNMP response rule before implementation. A possible feature is the number of decoded outgoing SNMP response messages per camera per minute, including local destinations. Any threshold would remain an explicit initial policy assumption until representative legitimate SNMP management data are available.
+If authorized later: implement the agreed feature/rule, check software behavior, train only on the normal training split, validate, score the third normal split before attack data, and inspect whether the new rule actually explains the targeted packet activity. Preserve the earlier results and report new false alerts as well as coverage. Obtain fresh data for final evaluation.
+
+11. LOCAL EVIDENCE
+outputs/review_normal_outgoing_snmp.py: reproducible investigation script.
+outputs/samsung_normal_snmp_review/summary.json: totals, scope, source metadata.
+outputs/samsung_normal_snmp_review/minute_counts.csv: all 4,281 camera-minute rows.
+outputs/samsung_normal_snmp_review/candidate_packets.csv: header only; zero candidates.
+outputs/samsung_normal_snmp_review/verification.json: evidence/report hashes and preservation checks.
+docs/snmp_gap_findings.txt and outputs/samsung_snmp_gap_review/: earlier 13-minute evidence.

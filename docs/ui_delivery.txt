@@ -1,0 +1,129 @@
+IOT GUARDIAN LITE ? UI DELIVERY AND VERIFICATION
+Date: November 30, 2026
+
+DELIVERED SCOPE
+The offline MVP now includes a local browser interface, the existing CLI,
+normal-only baseline training, frozen R1-R8 detection, exact label evaluation,
+exports, a portable real Wemo metadata example, setup instructions and a demo
+walkthrough. This delivery does not claim independent cross-testbed accuracy.
+
+START
+From the project folder:
+  .\.venv\Scripts\python.exe -m iot_guardian_ui
+Open http://127.0.0.1:8765. Keep the terminal open during analysis.
+Press Ctrl+C to stop. start_ui.ps1 is a convenience launcher.
+For setup or a different port/workspace, see README.md.
+
+The app runs on loopback and reads files inside the selected workspace. Runtime
+uses the existing Python/Scapy installation, Python's standard-library local
+server, and bundled HTML/CSS/JavaScript. The browser uses no CDN or cloud API.
+
+UI PAGES
+Overview: device context, active windows, flagged minutes, frozen rule status,
+traffic peak envelope and individually inspectable flagged-window markers.
+Alerts: search, rule filters, pagination, values/thresholds/evidence, CSV export.
+Minute explorer: flagged/unflagged/unknown windows, attack-labeled misses,
+benign-labeled flags and exports retaining available feature counts.
+Evaluation: confusion matrix, recall/FPR, selected-sample precision/accuracy,
+F1 and unmatched/unknown coverage. No labels means no invented accuracy.
+Analyze traffic: project file browser, PCAP/PCAPNG/CSV inputs, original recording
+ID, device MAC, window size, saved baseline, UTC interval and optional labels.
+Train baseline: explicit normal-data provenance and confirmation, optional
+training-supported trusted ARP mappings, fixed default rule hyperparameters.
+Saved baseline: device profiles, learned statistics, thresholds and provenance.
+Getting started: the workflow, all eight rules and interpretation limits.
+
+INPUT AND OUTPUT BEHAVIOR
+Ethernet PCAPNG is prepared as a separate classic nanosecond-PCAP working copy;
+original files and baselines are preserved. Read warnings, incomplete reads,
+unsupported link types or changing input files cause an error. The frozen engine
+remains unchanged. Partial capture edges are excluded in the UI capture workflow;
+imported CSV coverage must be verified by its source. Absent interior windows
+are unknown, not inferred zeros. Background operations show progress and errors.
+
+Every operation creates outputs/ui/runs/<unique-run-id>/. Artifacts include a
+JSON report, alerts/prediction CSVs, provenance sidecar, optional label metrics,
+and any new baseline or derived features. Existing outputs are not overwritten.
+The current browser view is in memory and resets to the recorded example when
+reloaded; completed files remain on disk. Retain or export the JSON report.
+Only one background operation runs at a time in the local workspace.
+
+FROZEN DETECTOR PRESERVED
+All eight original iot_guardian module hashes and all original frozen test-file
+hashes match the November 30 snapshot. Historical Wemo baseline/scoring artifact
+hashes also match. No rule, multiplier, floor, exclusion policy or learned
+historical baseline was changed to build the UI.
+
+pyproject.toml intentionally differs from the earlier freeze metadata: it adds
+console entry points and packaged static/example resources. Runtime dependencies
+are unchanged. The old freeze record and source snapshot are preserved, and this
+packaging-only difference is explicitly recorded in ui_delivery_record.json.
+New UI adapters and tests are in separate files/packages.
+
+VERIFICATION
+134 unit/integration tests passed on Windows with Python 3.15.2.
+They include frozen Wemo replay, normal-only training/confirmation, overlap
+rejection, timezone-normalized label joins, unknown-device exclusions, duplicate
+and ambiguous labels, original-preserving PCAPNG conversion, workspace path
+boundaries, actual frozen-source hash checking, background HTTP operations,
+request protection and result downloads.
+
+16 Chromium-headless browser checks passed, with no JavaScript page errors:
+recorded overview; keyboard chart activation; minute CSV feature counts; saved
+packet-review dialog; label metrics; nine-miss filter; two-benign-flag filter;
+rule filters/pagination; CSV download; file browser; actual detector replay;
+baseline training; selecting the new baseline; invalid-file recovery; mobile
+layout without horizontal page overflow; guide navigation.
+Screenshots: docs/assets/ui_overview.png and docs/assets/ui_mobile.png.
+Reproducible contributor browser script: tests/browser_smoke.cjs.
+Browser-only development tools are isolated under the ignored outputs folder
+and are not required to use the app.
+
+The final wheel was built and installed into an isolated test directory.
+The test confirmed both UI and detector import from the installed wheel, all
+UI/example resources are accessible without the repository's large datasets,
+and actual detector replay reproduces TP=250, FN=9, FP=2, TN=1,435 across 1,696
+observed windows. Every packaged UI byte was checked against its source file.
+Wheel: outputs\ui_delivery_final\iot_guardian_lite-0.1.0-py3-none-any.whl
+SHA-256: 53080df3e27f58862239f79a2594f98ce8f98c5301ad2e4528e7243b97a10c08
+
+PORTABLE REAL EXAMPLE
+The UI package includes small derived Wemo feature tables, labels, the exact
+baseline, recorded predictions and provenance hashes. It includes no raw packet
+payloads. The opening view is clearly marked RECORDED EVALUATION.
+Use Analyze traffic > Use example inputs to run the actual detector again.
+Replaying inspected data is a reproducibility check, not another independent test.
+Source dataset: UNSW IoT attack data, https://iotanalytics.unsw.edu.au/attack-data.html
+Original dataset terms apply; this project assigns no new dataset license.
+
+IMPORTANT INTERPRETATION LIMITS
+The selected primary observed-row attack recall is 250/259 (96.53%) and benign
+false-positive rate is 2/1,437 (0.14%). Two additional scheduled primary minutes
+had no device-MAC row; scheduled alert coverage is 250/261 (95.79%) if no-output
+windows are counted as no alert. These are minute-label/sample measurements,
+not malicious-packet truth or deployment accuracy. Shared testbed and earlier
+inventory exposure limit independence.
+
+Nine scored misses remain: one UDP boundary minute and eight SSDP-labeled
+minutes. Two benign flags contain UPnP and known-service connection bursts.
+Shared broadcast SSDP requests can lack the selected device MAC and are omitted
+by attribution. R8 is SNMP-specific and does not classify SSDP as SNMP.
+Saved authored packet-review findings appear only in the recorded example;
+new runs do not fabricate semantic packet investigations. Legitimate traffic
+can trigger rules, and an unflagged window is not certified benign.
+
+HANDOFF FILES
+README.md: setup, launch, UI/CLI usage, labels, known limitations and test steps.
+start_ui.ps1: local PowerShell launcher.
+src/iot_guardian_ui/: server, orchestration, assets and portable example.
+tests/test_ui.py and tests/browser_smoke.cjs: integration and browser checks.
+docs/demo_walkthrough.txt: concise presentation walkthrough.
+docs/ui_delivery_record.json: hashes and machine-readable verification.
+docs/pipeline.md: current implementation and remaining validation limitations.
+docs/wemo_frozen_detector_evaluation.txt: detailed experiment and packet evidence.
+
+Changes are saved locally. No Git commit, push or publication was performed.
+The requested offline product is complete within this scope. A separate
+dataset/testbed evaluation remains a future validation improvement. Any new
+SSDP/broadcast rule work should be a separately authorized development cycle,
+with new reserved evaluation data rather than reusing these results as blind tests.

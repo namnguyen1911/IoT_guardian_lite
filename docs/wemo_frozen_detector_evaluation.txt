@@ -1,0 +1,450 @@
+FROZEN DETECTOR: WEMO MOTION SENSOR EVALUATION AND PACKET INVESTIGATION
+Date: November 30, 2026
+
+1. CONTEXT AND REQUEST
+The owner requested: freeze the current detector, choose another device, train/validate/test on benign traffic, then evaluate separate benign and attack traffic and investigate the packets behind the results.
+IoT Guardian Lite is an offline PCAP analysis tool. It selects a device by Ethernet MAC, creates active 60-second rows, learns a normal baseline for that device, and applies explainable review rules. Alerts are not automatic proof of malicious intent.
+Selected device: Wemo motion sensor. MAC ec:1a:59:83:28:11. Observed normal IPv4 address 192.168.1.165. The existing local UNSW mapping identifies the device; observed SSDP responses include a Belkin Sensor USN. MAC/IP observations do not authenticate physical origin.
+
+2. WHAT FREEZE MEANS HERE
+All R1-R8 application source, tests, dependency configuration, rule hyperparameters, destination exclusions, and empty scoring allowlist were frozen before the new-device evaluation. A local source snapshot and SHA-256 manifest were saved.
+Freeze records: docs/detector_freeze_2026-11-30.json and outputs/wemo_frozen_r8_evaluation/freeze_record.json. A copy of every frozen Python application/test file and pyproject.toml is under frozen_snapshot/.
+124 software tests passed before the freeze. No application code, rule, floor, sigma multiplier, trusted mapping policy, or scoring allowlist was changed afterward.
+A NEW Wemo baseline was learned from Wemo normal training traffic. Freezing the detector does not mean applying Samsung learned averages or known destination sets to a different device. The method and hyperparameters stay fixed; device statistics are learned separately.
+No Git commit or push was performed. Freeze is represented by the local snapshot, immutable reference hashes, pre-scoring baseline snapshot, and verification records.
+
+3. DATA SELECTION AND HOW INDEPENDENT IT IS
+Sources are the downloaded UNSW IoT Attack data, not a new internet download. Originals were preserved.
+Development benign source: Benign/18-05-31.pcap. Fixed UTC boundaries: train 00:01-08:00; validation 08:00-10:00; benign test 10:00-13:23. Inclusive starts, exclusive ends.
+Separate final benign source: Benign/18-06-09.pcap, complete active windows only. This source was not used to train, choose thresholds, or revise rules.
+Primary attack sources: Benign_and_attack/18-06-02.pcap, 18-06-03.pcap, 18-06-05.pcap, 18-06-06.pcap. These cover 24 Wemo annotation periods.
+Secondary attack source: Benign_and_attack/18-06-01.pcap, covering 12 periods. Earlier inventory work had already counted Wemo traffic in those periods, so it is reported separately from primary results.
+The device inventory and some Wemo normal/IP counts were previously inspected. The same testbed and several raw recordings were used in Samsung development. Therefore this is a frozen additional-device evaluation, not a wholly untouched dataset or prospective blind trial. Wemo test results were not used for tuning.
+Annotations: data/raw/UNSW_IoT_Attack/annotations/annotations/ec1a59832811.csv. All 36 periods have selected device traffic somewhere in their interval, but this does not mean every minute or packet is malicious.
+Folder-designated benign data supply the negative label. Mixed-capture minutes with no attack annotation were kept unknown and not used as benign examples.
+
+4. PREPARATION AND EXCLUSIONS
+Read each original PCAPNG source to physical end. Retain packets whose Ethernet sender or receiver MAC is the selected Wemo MAC. Preserve timestamps and bytes in separate classic nanosecond-PCAP working copies.
+For attack captures, retain WHOLE minutes overlapping the annotation intervals, including ordinary traffic before/after attack seconds within boundary minutes. Do not crop each minute down to attack packets.
+Independently group original selected packets/bytes by minute and compare with the application extraction. All match. A later raw-header pass also matched every selected row packet/byte/SYN/UDP/echo/SNMP count and deduplicated outbound TCP starts.
+Original source identity is recorded with sizes, modification times, physical EOF and record counts. Raw multi-gigabyte originals were not fully cryptographically hashed in this study. Working captures, tables, application source and scoring artifacts have SHA-256 checks.
+Only active device windows are represented; missing rows were not filled with zeros. Capture-edge windows whose full minute falls outside the observed global capture span are excluded. Packet span is a conservative edge check, not proof of continuous recording through all interior gaps.
+Prepared 2,632 feature rows from 1,474,146 selected packets. Split counts:
+  excluded_capture_edge: 4
+  train: 478
+  validation: 120
+  benign_test: 202
+  final_benign: 1,437
+  primary_attack: 259
+  secondary_attack: 132
+The early progress counts of 802 and 1,439 referred to extracted active rows before edge exclusion. The actual usable counts are 800 May31 rows and 1,437 final-benign rows. Four file-edge rows were excluded in total.
+
+5. TRAINING AND FROZEN SETTINGS
+Execution order was exactly: train -> validation -> benign test -> separate final benign -> primary attack -> secondary attack -> packet investigation.
+Trained on 478 normal rows only. Saved outputs/wemo_frozen_r8_evaluation/wemo_baseline.json and settings_before_scoring.json before any scoring. All settings stayed unchanged between runs.
+Learned 13 known outbound destination IPs. External 129.132.2.21 appears in normal training for NTP traffic; R1 novelty cannot flag new SSDP behavior to an IP it already knows.
+Trusted router mapping remains explicitly configured as 192.168.1.1 -> 14:cc:20:51:33:ea. Wemo training corroborated it with 734 ARP sender claims and no contradictory training claim. It was not inferred or updated from attacks.
+Saved thresholds use max(floor, mean + 3 * population standard deviation), with strict observed > threshold. The numerical thresholds learned for Wemo are:
+  byte_count: {"mean": 110283.4079497908, "std": 28900.717956923272, "threshold": 196985.5618205606}
+  inbound_icmp_echo_request_count: {"mean": 0, "std": 0.0, "threshold": 3}
+  inbound_syn_count: {"mean": 0.29916317991631797, "std": 3.281181178683556, "threshold": 10.142706715966986}
+  inbound_udp_count: {"mean": 7.847280334728033, "std": 3.7705785335804634, "threshold": 19.159015935469423}
+  new_connection_count: {"mean": 13.573221757322175, "std": 5.826454105590083, "threshold": 31.052584074092422}
+  outbound_snmp_response_count: {"mean": 0, "std": 0.0, "threshold": 3.0}
+R5 flags any sender claim conflicting with the trusted mapping. R1 flags previously unseen global-unicast outbound destination IPs after the existing exclusions.
+The same floor of 3 for R7/R8 remains an initial policy assumption when training has no matching traffic. Ordinary diagnostic pings or legitimate SNMP management could trigger those rules.
+
+6. ORDERED RESULTS
+Stage                 Minutes   Flagged minutes
+validation               120              0
+benign_test              202              0
+final_benign            1437              2
+primary_attack           259            250
+secondary_attack         132            132
+
+Validation and benign test had no alerts. The separate benign evaluation had two flagged minutes, with R2, R3 and R4 in each.
+Primary attack data: 250 of 259 observed active annotated minutes flagged; nine not flagged.
+Secondary June1 attack data: all 132 observed minutes flagged. Keep this secondary result separate because of the earlier coarse inventory exposure.
+Per-rule primary attack alerts: R1=99, R2=0, R3=120, R4=98, R5=0, R6=64, R7=32, R8=0. No primary ARP periods were selected; ARP coverage is in secondary data.
+Secondary alerts: R1=33, R2=0, R3=35, R4=99, R5=33, R6=0, R7=0, R8=0.
+
+7. PRIMARY MINUTE-LABEL METRICS
+These numbers compare the separate 1,437 folder-benign minutes with the 259 observed active primary attack-annotation-overlap minutes. Any positive annotation overlap labels the whole minute attack-positive; this is not a per-packet malicious label.
+Confusion matrix:
+  Attack-labeled and flagged (TP): 250
+  Attack-labeled and unflagged (FN): 9
+  Benign-labeled and flagged (FP): 2
+  Benign-labeled and unflagged (TN): 1435
+Attack recall = 250 / 259 = 96.53%
+Benign false-positive rate = 2 / 1437 = 0.14%
+Precision in this selected sample = 250 / 252 = 99.21%
+Accuracy in this selected sample = (250 + 1435) / 1696 = 99.35%
+F1 in this selected sample = 97.85%
+Accuracy and precision depend on this selected class balance; do not present them as deployment rates. Consecutive windows are correlated, not independent trials.
+There are 44 partial annotation-boundary minutes in the primary selection. Among the 215 full annotation-overlap observed minutes, 211 were flagged and four missed: recall 98.14%. Keep boundary results rather than silently discarding them.
+
+8. COVERAGE GAPS: TWO ADDITIONAL ANNOTATED MINUTES WERE UNSCORED
+Two expected annotation-overlap minutes had no selected Wemo-MAC frames and therefore produced no device feature row:
+  2018-06-02 11:47 UTC, during PingOfDeath100L2D.
+  2018-06-03 06:53 UTC, during Ssdp100L2D2W.
+These are additional to the nine scored misses. They were not hidden as normal rows or converted into invented zero observations.
+We reread the complete original June2 and June3 multi-device captures without the Wemo-MAC filter to investigate them.
+June2 11:47: 2,461 original frames, no selected-MAC frames, no IPv4 packets with .165 as source or destination, and 57 router broadcast ARP questions asking for .165. No conclusion of a crashed/offline device is justified solely by these observations.
+June3 06:53: 5,647 original frames, no selected-MAC frames or IPv4 endpoint .165 packets. A separate SSDP check found 1,152 shared M-SEARCH requests in that minute, all without the selected MAC. Thus there was network activity even though no Wemo-specific row existed.
+Across all 36 periods, 393 unique scheduled annotation-overlap minutes exist: 391 have complete selected-device rows, two do not. Primary coverage is 259/261 scheduled minutes.
+If the operational question counts every scheduled primary minute without an alert as a failure to alert, the fraction alerted becomes 250/261 = 95.79%. This is a coverage sensitivity calculation, not a fabricated detector score for absent rows.
+
+9. UNIQUE ATTACK-FAMILY RESULTS
+The table counts distinct minutes per family, not minute-to-period associations. Adjacent annotations can share one minute; raw association tables can therefore be larger.
+Split | family | observed minutes | flagged | pattern alone sufficient | necessary-contribution only
+primary_attack | TcpSynDevice | 66 | 66 | 66 | 0
+primary_attack | PingOfDeath | 32 | 32 | 32 | 0
+primary_attack | Ssdp | 95 | 87 | 85 | 2
+primary_attack | UdpDevice | 33 | 32 | 32 | 0
+primary_attack | TcpSynReflection | 33 | 33 | 33 | 0
+secondary_attack | ArpSpoof | 33 | 33 | 33 | 0
+secondary_attack | TcpSynDevice | 33 | 33 | 33 | 0
+secondary_attack | TcpSynReflection | 66 | 66 | 66 | 0
+
+10. INVESTIGATING THE NINE SCORED MISSES
+One is the last boundary minute of low-rate UDP traffic: seven annotation-matching incoming UDP packets to port 3080 during six attack seconds. Total incoming UDP was 19, below the frozen Wemo threshold 19.159..., and all other thresholds were also unexceeded. It is a genuine threshold-boundary limitation in the observed pattern.
+The other eight are SSDP-labeled minutes. Six contain SSDP response/error patterns but remain below the byte threshold with little/no incoming attributable UDP. Two contain no matched SSDP response/error pattern under our explicit check, despite the interval label. In those two, the selected device traffic is sparse background/recovery-like traffic; interval overlap alone does not prove captured malicious packets.
+Every missed row, with its exact whole-minute counters and inside-annotation pattern totals, follows:
+UTC minute | annotation | overlap seconds | pattern packets | pattern bytes | total bytes | incoming UDP
+2018-06-02T13:21:00Z | ["UdpDevice1L2D"] | 6 | 7 | 420 | 154045 | 19
+2018-06-03T06:31:00Z | ["Ssdp1L2D2W"] | 21 | 364 | 88766 | 178960 | 6
+2018-06-03T06:55:00Z | ["Ssdp100L2D2W"] | 60 | 578 | 143628 | 143766 | 0
+2018-06-03T06:58:00Z | ["Ssdp100L2D2W"] | 60 | 0 | 0 | 3596 | 0
+2018-06-03T07:01:00Z | ["Ssdp100L2D2W"] | 50 | 2 | 457 | 5231 | 0
+2018-06-03T07:40:00Z | ["Ssdp1L2D2L"] | 23 | 205 | 76548 | 187863 | 5
+2018-06-03T08:39:00Z | ["Ssdp100L2D2L"] | 60 | 1 | 347 | 1219 | 0
+2018-06-03T08:41:00Z | ["Ssdp100L2D2L"] | 60 | 210 | 78220 | 78274 | 0
+2018-06-03T08:44:00Z | ["Ssdp100L2D2L"] | 17 | 0 | 0 | 770 | 0
+
+Why R8 does not solve this: SSDP replies are HTTP-like UPnP messages over UDP, not ASN.1 SNMP response messages. The frozen SNMP rule correctly does not treat them as SNMP. No SSDP rule or new exception was added.
+
+11. ARE THE ATTACK FLAGS ACTUALLY EXPLAINED BY ATTACK-PATTERN PACKETS?
+Packet inspection uses exact annotation seconds inside each whole minute, while frozen predictions always use the whole minute.
+248 of the 250 flagged primary minutes have a matching pattern that directly supports at least one trigger. For numerical rules, the candidate pattern alone exceeds the saved threshold; for R1, the novel destination is used by the matching response pattern. This remains annotation-guided pattern attribution, not authenticated malicious-packet ground truth.
+Two other flagged minutes have a weaker but meaningful R3 contribution: candidate SSDP response bytes alone do not exceed the threshold, but removing them leaves total bytes below threshold. Thus the candidate traffic is necessary for crossing the threshold, without being sufficient alone.
+These two minutes are:
+  2018-06-03T07:50:00Z: total 227828 bytes, candidate 128024 bytes, remaining 99804; threshold 196985.5618205606.
+  2018-06-03T08:36:00Z: total 215198 bytes, candidate 159995 bytes, remaining 55203; threshold 196985.5618205606.
+A small SYN boundary example is especially instructive: June2 02:59 had seven incoming SYNs, below R4, but R1 fired for 149.171.36.239. We verified seven outgoing RST/ACK replies to that peer by reverse TCP tuple and acknowledgement equal to incoming SYN sequence plus one. Therefore the R1 flag is linked to the SYN traffic in this example, rather than assumed ordinary service novelty.
+All 132 secondary minutes also have a pattern-supported trigger, including 33 ARP conflict minutes.
+The packet review evolved from an initial standard-port SSDP check to content/peer checks after inspection showed ephemeral source ports. A further TCP sequence/acknowledgement check verified RST responses. Preliminary review_summary.json and packet_review_v2/ are preserved; packet_review_v3/ is the authoritative final evidence. Predictions, thresholds and metrics never changed during these investigation refinements.
+
+12. SSDP PACKET DETAILS AND THE MAC-FILTER LIMIT
+The Wemo sends SSDP HTTP/1.1 200 OK replies from varying ephemeral UDP source ports. Example fields include LOCATION http://192.168.1.165:49152/setup.xml, ST urn:Belkin:service:rules:1, and a Sensor USN. Restricting an investigation to source port 1900 would miss many replies.
+In external SSDP-labeled periods, router errors included IPv4 ICMP type 3/code 13 with quoted original IPv4/UDP headers and an HTTP/1.1 200 OK prefix. Those quotations tie the errors to SSDP-shaped responses toward the annotated peer. They are not ICMP echo requests and do not trigger R7, though R3 counts their bytes.
+Final attribution checks outgoing SSDP reply content and annotated destination context regardless of source port, and ICMP errors explicitly quoting those HTTP-like UDP responses. No detector code was changed to obtain this evidence.
+The original June3 capture contained 33,517 M-SEARCH messages during the six checked SSDP periods. Of these, 33,457 did not contain the Wemo MAC.
+The two largest groups were 16,881 requests with source IP 192.168.1.175 and 16,483 with source IP 129.132.2.21, both to 255.255.255.255 with ST ssdp:all. Source IPs are observations, not authenticated sender identities.
+The existing device-MAC filter omits those shared requests, so R6 cannot count them for this device. Some ordinary discovery requests from other devices are also omitted. Shared broadcast requests may target multiple devices; simply assigning all of them to Wemo would require a separate, justified attribution design. That design was not changed during this frozen test.
+This is a measured coverage limitation, not proof that matching incoming requests were absent from the original capture.
+
+13. INVESTIGATING THE TWO BENIGN FLAGS
+Both final-benign flags triggered R2 (outbound TCP starts), R3 (bytes), and R4 (incoming SYNs). They were not R1 unknown-destination alerts.
+The known peer 192.168.1.223 participated in UPnP setup.xml reads, SUBSCRIBE/UNSUBSCRIBE activity, NOTIFY messages, HTTP 200 replies, and HTTP 412 Precondition Failed replies. The device also opened connections to known cloud/service IPs. This is consistent with a management/subscription burst under the supplied benign designation, rather than evidence of isolated unmatched SYN flooding.
+Observed details:
+  2018-06-09T03:14:00Z: 96 incoming SYN packets/unique tuples; 142 unique outgoing starts.
+    All 96 incoming-start tuples show reciprocal SYN/ACK and later peer ACK; all 142 outgoing-start tuples show peer SYN/ACK and later device ACK.
+    Incoming requests received HTTP 200 on 39 tuples and HTTP 412 on 57 tuples.
+    Outgoing-start peers: {"174.129.217.97": 2, "184.73.174.14": 10, "192.168.1.223": 130}.
+  2018-06-09T15:13:00Z: 75 incoming SYN packets/unique tuples; 137 unique outgoing starts.
+    All 75 incoming-start tuples show reciprocal SYN/ACK and later peer ACK; all 137 outgoing-start tuples show peer SYN/ACK and later device ACK.
+    Incoming requests received HTTP 200 on 31 tuples and HTTP 412 on 44 tuples.
+    Outgoing-start peers: {"174.129.217.97": 2, "184.73.174.14": 10, "192.168.1.223": 125}.
+At 03:14 total bytes were 475,754; at 15:13 total bytes were 442,259. Both exceed the learned 196,985.56-byte threshold. R2 counts were 142 and 137 versus 31.05; R4 counts were 96 and 75 versus 10.14.
+These remain apparent false positives under the benign dataset label. Flag/HTTP-shape checks are not full TCP sequence reconstruction, TLS authentication, or proof of intent. No exceptions were introduced to remove these flags.
+
+14. VERIFICATION AND LIMITATIONS
+All 124 existing tests passed before source freeze. Application source/tests/config hashes still match the frozen snapshot. No new application changes were made, so the suite was not repeatedly rerun during packet analysis.
+All original scoring artifact hashes, working-capture hashes, per-split table hashes and Wemo baseline hash were verified unchanged after investigation. All 2,150 scored minutes and 619 rule alerts have review evidence.
+R1-R8 thresholds were not tuned after validation, benign testing, attack scoring, or packet inspection. No synthetic attack traffic was substituted.
+The observed recall and false-positive rate are useful measurements for this selected device/data. They do not establish universal IoT detection accuracy, authenticate an attacker, prove exploitation, or transfer independently across testbeds.
+Annotation-positive minutes can include ordinary traffic and empty device windows. Preserve the distinction between minute labels, captured candidate packets, and authenticated malicious intent.
+The small ICMP echo packets in PingOfDeath-labeled periods had maximum observed IPv4 total length 33 bytes, maximum captured frame length 60 bytes, and no fragmentation in the candidate set. The evidence supports echo-load detection, not proof of a Ping of Death mechanism.
+Known benign peers can still be malicious, shared broadcast discovery is not device-exclusive, and missing capture directions limit interpretation. Unrepresented interior windows are unknown activity/coverage, not inferred zeros.
+
+15. WHAT TO DO NEXT
+The requested frozen additional-device evaluation is complete. Keep this detector snapshot and these measured misses/false positives.
+Before further rule development, decide whether to accept the measured SSDP/broadcast limitations for the current product scope or authorize a separate development branch. If changes are later made, these Wemo data become development evidence for those changes; do not rebrand repeated scoring as another untouched final test.
+For stronger generalization evidence, use an independently collected/testbed-separated device dataset with appropriate normal and attack labels, including legitimate management traffic. UI work can proceed against the frozen Python functions without changing their rules.
+
+16. ARTIFACT GUIDE
+docs/detector_freeze_2026-11-30.json: frozen source hashes and preregistered plan.
+outputs/wemo_frozen_r8_evaluation/frozen_snapshot/: exact frozen app/tests/config copies.
+data/processed/wemo_frozen_r8/: selected working captures, feature splits, labels, provenance manifest.
+outputs/wemo_frozen_r8_evaluation/wemo_baseline.json: separate Wemo learned normal baseline.
+outputs/wemo_frozen_r8_evaluation/settings_before_scoring.json: saved settings before validation.
+outputs/wemo_frozen_r8_evaluation/completion_record.json: ordered scoring summaries and reference artifact hashes.
+outputs/wemo_frozen_r8_evaluation/final_metrics.json: primary observed metrics, coverage sensitivity, unique family results and attribution distinction.
+outputs/wemo_frozen_r8_evaluation/packet_review_v3/: final 2,150-minute review, 619-alert review, endpoint/flag/type/message-shape evidence, normal flag review and final summary.
+outputs/wemo_frozen_r8_evaluation/final_benign_TCP_exchange_review.json: two benign flagged-minute exchange checks.
+outputs/wemo_frozen_r8_evaluation/missing_window_original_capture_check.json: original-file audit of two no-MAC windows.
+outputs/wemo_frozen_r8_evaluation/original_SSDP_visibility_summary.json and original_SSDP_MSEARCH_visibility.csv: shared request context absent from selected-MAC features.
+outputs/run_wemo_frozen_r8.py; review_wemo_frozen_r8_v3.py; check_wemo_missing_windows.py; check_wemo_ssdp_visibility.py; review_wemo_normal_exchanges.py: preparation, ordered scoring, investigations.
+Generated data and outputs remain Git-ignored. A repository clone alone will not include the datasets or local frozen artifacts.
+
+APPENDIX: EVERY PRIMARY ATTACK MINUTE
+UTC minute | annotation names | flagged | rules | sufficient pattern-supported rules | necessary-contribution rules
+2018-06-02T02:59:00Z | ["TcpSynDevice1W2D"] | True | ["R1"] | ["R1"] | []
+2018-06-02T03:00:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:01:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:02:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:03:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:04:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:05:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:06:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:07:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:08:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:09:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:26:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:27:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:28:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:29:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:30:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:31:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:32:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:33:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:34:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:35:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:36:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:53:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T03:54:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T03:55:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T03:56:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T03:57:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T03:58:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T03:59:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T04:00:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T04:01:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T04:02:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-02T04:03:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-02T05:55:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T05:56:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T05:57:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T05:58:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T05:59:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:00:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:01:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:02:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:03:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:04:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:05:00Z | ["PingOfDeath1L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:22:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:23:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:24:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:25:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:26:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:27:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:28:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:29:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:30:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:31:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:32:00Z | ["PingOfDeath10L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:49:00Z | ["PingOfDeath100L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:50:00Z | ["PingOfDeath100L2D"] | True | ["R3", "R7"] | ["R7"] | ["R3"]
+2018-06-02T06:51:00Z | ["PingOfDeath100L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:52:00Z | ["PingOfDeath100L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:53:00Z | ["PingOfDeath100L2D"] | True | ["R3", "R7"] | ["R7"] | ["R3"]
+2018-06-02T06:54:00Z | ["PingOfDeath100L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T06:55:00Z | ["PingOfDeath100L2D"] | True | ["R3", "R7"] | ["R7"] | ["R3"]
+2018-06-02T06:56:00Z | ["PingOfDeath100L2D"] | True | ["R3", "R7"] | ["R7"] | ["R3"]
+2018-06-02T06:57:00Z | ["PingOfDeath100L2D"] | True | ["R3", "R7"] | ["R7"] | ["R3"]
+2018-06-02T06:58:00Z | ["PingOfDeath100L2D"] | True | ["R7"] | ["R7"] | []
+2018-06-02T10:47:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R6"] | ["R3"]
+2018-06-02T10:48:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:49:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:50:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:51:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:52:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:53:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:54:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:55:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:56:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T10:57:00Z | ["Ssdp1W2D2W"] | True | ["R3", "R6"] | ["R6"] | ["R3"]
+2018-06-02T11:14:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:15:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:16:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:17:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:18:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:19:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:20:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:21:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:22:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:23:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:24:00Z | ["Ssdp10W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:40:00Z | ["Ssdp100W2D2W"] | True | ["R6"] | ["R6"] | []
+2018-06-02T11:41:00Z | ["Ssdp100W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:42:00Z | ["Ssdp100W2D2W"] | True | ["R6"] | ["R6"] | []
+2018-06-02T11:43:00Z | ["Ssdp100W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:44:00Z | ["Ssdp100W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:45:00Z | ["Ssdp100W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:46:00Z | ["Ssdp100W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:48:00Z | ["Ssdp100W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:49:00Z | ["Ssdp100W2D2W"] | True | ["R3", "R6"] | ["R3", "R6"] | []
+2018-06-02T11:50:00Z | ["Ssdp100W2D2W"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:11:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:12:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:13:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:14:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:15:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:16:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:17:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:18:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:19:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:20:00Z | ["UdpDevice1L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:21:00Z | ["UdpDevice1L2D"] | False | [] | [] | []
+2018-06-02T13:37:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:38:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:39:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:40:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:41:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:42:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:43:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:44:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:45:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:46:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T13:47:00Z | ["UdpDevice10L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:04:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:05:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:06:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:07:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:08:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:09:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:10:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:11:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:12:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:13:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-02T14:14:00Z | ["UdpDevice100L2D"] | True | ["R6"] | ["R6"] | []
+2018-06-03T06:31:00Z | ["Ssdp1L2D2W"] | False | [] | [] | []
+2018-06-03T06:32:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:33:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:34:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:35:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:36:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:37:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:38:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:39:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:40:00Z | ["Ssdp1L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:41:00Z | ["Ssdp1L2D2W", "Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:42:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:43:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:44:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:45:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:46:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:47:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:48:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:49:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:50:00Z | ["Ssdp10L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:51:00Z | ["Ssdp10L2D2W", "Ssdp100L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:52:00Z | ["Ssdp100L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:54:00Z | ["Ssdp100L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:55:00Z | ["Ssdp100L2D2W"] | False | [] | [] | []
+2018-06-03T06:56:00Z | ["Ssdp100L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:57:00Z | ["Ssdp100L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T06:58:00Z | ["Ssdp100L2D2W"] | False | [] | [] | []
+2018-06-03T06:59:00Z | ["Ssdp100L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:00:00Z | ["Ssdp100L2D2W"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:01:00Z | ["Ssdp100L2D2W"] | False | [] | [] | []
+2018-06-03T07:40:00Z | ["Ssdp1L2D2L"] | False | [] | [] | []
+2018-06-03T07:41:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:42:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:43:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:44:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:45:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:46:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:47:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:48:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:49:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T07:50:00Z | ["Ssdp1L2D2L"] | True | ["R3"] | [] | ["R3"]
+2018-06-03T08:07:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:08:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:09:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:10:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:11:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:12:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:13:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:14:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:15:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:16:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:17:00Z | ["Ssdp10L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:34:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:35:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:36:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | [] | ["R3"]
+2018-06-03T08:37:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:38:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:39:00Z | ["Ssdp100L2D2L"] | False | [] | [] | []
+2018-06-03T08:40:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:41:00Z | ["Ssdp100L2D2L"] | False | [] | [] | []
+2018-06-03T08:42:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:43:00Z | ["Ssdp100L2D2L"] | True | ["R3"] | ["R3"] | []
+2018-06-03T08:44:00Z | ["Ssdp100L2D2L"] | False | [] | [] | []
+2018-06-05T15:46:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:47:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:48:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:49:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:50:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:51:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:52:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:53:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:54:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:55:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T15:56:00Z | ["TcpSynDevice1W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:13:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:14:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:15:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:16:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:17:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:18:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:19:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:20:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:21:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:22:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:23:00Z | ["TcpSynDevice10W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:39:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-05T16:40:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:41:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:42:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:43:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:44:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:45:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:46:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:47:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:48:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-05T16:49:00Z | ["TcpSynDevice100W2D"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:32:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:33:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:34:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:35:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:36:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:37:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:38:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:39:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:40:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:41:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:42:00Z | ["TcpSynReflection1W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:58:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T14:59:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:00:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:01:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:02:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:03:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:04:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:05:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:06:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:07:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:08:00Z | ["TcpSynReflection10W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:25:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:26:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:27:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:28:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:29:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:30:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:31:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | []
+2018-06-06T15:32:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:33:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:34:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]
+2018-06-06T15:35:00Z | ["TcpSynReflection100W2D2W"] | True | ["R1", "R3", "R4"] | ["R1", "R4"] | ["R3"]

@@ -66,7 +66,9 @@ def train_baseline(features, *, start, end, normal_source, min_training_windows=
                    connection_sigma=3.0, volume_sigma=3.0,
                    min_connection_threshold=3, min_volume_threshold_bytes=1024,
                    inbound_syn_sigma=3.0, min_inbound_syn_threshold=3,
-                   trusted_arp_mappings=None):
+                   trusted_arp_mappings=None, udp_sigma=3.0, min_inbound_udp_threshold=3,
+                   icmp_echo_sigma=3.0, min_inbound_icmp_echo_threshold=3,
+                   snmp_response_sigma=3.0, min_outbound_snmp_response_threshold=3):
     """Select complete windows in [start,end) and train separate device/size groups.
 
     normal_source is an explicit provenance statement, not an inferred label.
@@ -82,7 +84,9 @@ def train_baseline(features, *, start, end, normal_source, min_training_windows=
     if isinstance(min_training_windows, bool) or not isinstance(min_training_windows, int) or min_training_windows < 2:
         raise CaptureError("Minimum training windows must be an integer of at least 2.")
     settings = (connection_sigma, volume_sigma, min_connection_threshold, min_volume_threshold_bytes,
-                inbound_syn_sigma, min_inbound_syn_threshold)
+                inbound_syn_sigma, min_inbound_syn_threshold, udp_sigma, min_inbound_udp_threshold,
+                icmp_echo_sigma, min_inbound_icmp_echo_threshold,
+                snmp_response_sigma, min_outbound_snmp_response_threshold)
     if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v < 0 for v in settings):
         raise CaptureError("Sigma multipliers and threshold floors must be finite and nonnegative.")
     features = Path(features)
@@ -101,9 +105,18 @@ def train_baseline(features, *, start, end, normal_source, min_training_windows=
             if len(set(reader.fieldnames)) != len(reader.fieldnames):
                 raise CaptureError("Feature CSV contains duplicate column names.")
             has_inbound_syn = "inbound_syn_count" in reader.fieldnames
+            has_inbound_udp = "inbound_udp_count" in reader.fieldnames
+            has_inbound_icmp = "inbound_icmp_echo_request_count" in reader.fieldnames
+            has_snmp = "outbound_snmp_response_count" in reader.fieldnames
+            if has_snmp and not has_inbound_icmp:
+                raise CaptureError("R8 features require inbound_icmp_echo_request_count; re-extract captures.")
+            if has_inbound_icmp and not has_inbound_udp:
+                raise CaptureError("R7 features require inbound_udp_count as well; re-extract captures.")
+            if has_inbound_udp and not has_inbound_syn:
+                raise CaptureError("R6 features require inbound_syn_count as well; re-extract captures.")
             if trusted and (not has_inbound_syn or "arp_sender_claims_json" not in reader.fieldnames):
                 raise CaptureError("R5 training requires inbound_syn_count and arp_sender_claims_json; re-extract captures.")
-            schema = 3 if trusted else 2 if has_inbound_syn else 1
+            schema = 6 if has_snmp else 5 if has_inbound_icmp else 4 if has_inbound_udp else 3 if trusted else 2 if has_inbound_syn else 1
             for line, row in enumerate(reader, start=2):
                 total += 1
                 if None in row or any(row.get(key) is None for key in REQUIRED_COLUMNS):
@@ -143,6 +156,9 @@ def train_baseline(features, *, start, end, normal_source, min_training_windows=
                     "bytes": _integer(row["byte_count"], "byte_count", line),
                     "connections": _integer(row["new_connection_count"], "new_connection_count", line),
                     "inbound_syn": _integer(row["inbound_syn_count"], "inbound_syn_count", line) if has_inbound_syn else None,
+                    "inbound_udp": _integer(row["inbound_udp_count"], "inbound_udp_count", line) if has_inbound_udp else None,
+                    "inbound_icmp_echo": _integer(row["inbound_icmp_echo_request_count"], "inbound_icmp_echo_request_count", line) if has_inbound_icmp else None,
+                    "outbound_snmp": _integer(row["outbound_snmp_response_count"], "outbound_snmp_response_count", line) if has_snmp else None,
                     "arp_claims": sender_claims(row["arp_sender_claims_json"]) if trusted else {},
                     "destinations": destinations, "data_source_type": source_type,
                 })
@@ -186,6 +202,9 @@ def train_baseline(features, *, start, end, normal_source, min_training_windows=
                 "new_connection_count": _statistics([r["connections"] for r in records], connection_sigma, min_connection_threshold),
                 "byte_count": _statistics([r["bytes"] for r in records], volume_sigma, min_volume_threshold_bytes),
                 **({"inbound_syn_count": _statistics([r["inbound_syn"] for r in records], inbound_syn_sigma, min_inbound_syn_threshold)} if has_inbound_syn else {}),
+                **({"inbound_udp_count": _statistics([r["inbound_udp"] for r in records], udp_sigma, min_inbound_udp_threshold)} if has_inbound_udp else {}),
+                **({"inbound_icmp_echo_request_count": _statistics([r["inbound_icmp_echo"] for r in records], icmp_echo_sigma, min_inbound_icmp_echo_threshold)} if has_inbound_icmp else {}),
+                **({"outbound_snmp_response_count": _statistics([r["outbound_snmp"] for r in records], snmp_response_sigma, min_outbound_snmp_response_threshold)} if has_snmp else {}),
             },
             "training_windows": [{"capture_id": r["capture_id"], "window_start_utc": _iso(r["start"])} for r in records],
         })
@@ -199,6 +218,12 @@ def train_baseline(features, *, start, end, normal_source, min_training_windows=
         warnings.append("Legacy features lack inbound_syn_count: R4 is not trained; re-extract captures to enable it.")
     if not trusted:
         warnings.append("R5 is disabled: no explicit trusted ARP mappings were supplied.")
+    if not has_inbound_udp:
+        warnings.append("R6 is disabled: features lack inbound_udp_count; re-extract to enable it.")
+    if not has_inbound_icmp:
+        warnings.append("R7 is disabled: features lack inbound_icmp_echo_request_count; re-extract to enable it.")
+    if not has_snmp:
+        warnings.append("R8 is disabled: features lack outbound_snmp_response_count; re-extract to enable it.")
     return {
         "schema_version": schema,
         "training_provenance": {
@@ -215,6 +240,9 @@ def train_baseline(features, *, start, end, normal_source, min_training_windows=
             "min_connection_threshold": min_connection_threshold,
             "min_volume_threshold_bytes": min_volume_threshold_bytes,
             **({"inbound_syn_sigma": inbound_syn_sigma, "min_inbound_syn_threshold": min_inbound_syn_threshold} if has_inbound_syn else {}),
+            **({"udp_sigma": udp_sigma, "min_inbound_udp_threshold": min_inbound_udp_threshold} if has_inbound_udp else {}),
+            **({"icmp_echo_sigma": icmp_echo_sigma, "min_inbound_icmp_echo_threshold": min_inbound_icmp_echo_threshold} if has_inbound_icmp else {}),
+            **({"snmp_response_sigma": snmp_response_sigma, "min_outbound_snmp_response_threshold": min_outbound_snmp_response_threshold} if has_snmp else {}),
             "threshold_method": "max(floor, mean + sigma * population_std)",
             "threshold_trigger": "observed > threshold",
             "zero_variance_fallback": "max(floor, mean)",

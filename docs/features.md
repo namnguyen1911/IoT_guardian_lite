@@ -47,6 +47,10 @@ summary. No matching packets is an error. No device identity is inferred from IP
 | `new_connection_count` | Unique outbound TCP SYN-without-ACK 5-tuples per window. UDP excluded. |
 | `inbound_syn_count` | Every inbound TCP SYN-without-ACK packet whose Ethernet destination is the selected device. Repeats count separately; SYN/ACK, ACK-only packets and UDP are excluded. |
 | `arp_sender_claims_json` | Sorted list of `{ip, mac, count}` ARP sender claims from conventional Ethernet/IPv4 requests and replies. Repeats count separately; target-IP references do not imply ownership. |
+| `inbound_udp_count` | Every decoded outer UDP packet addressed to the selected device's Ethernet MAC, including repeats. Outgoing UDP and unrelated-device packets are excluded. |
+| `inbound_icmp_echo_request_count` | Incoming IPv4 ICMP type 8/code 0 packets, including repeats. Other ICMP types/codes, outgoing requests and ICMPv6 are excluded. |
+| `outbound_icmp_echo_reply_count` | Outgoing IPv4 ICMP type 0/code 0 echo-reply packets. Context only; not R7's trigger. |
+| `icmp_type_counts_json` | Directional IPv4 ICMP type/code counts such as `in:8/0` or `out:0/0`, for context and review. |
 | `interpacket_mean_ms` | Mean gap between chronological attributed packets within this window, in milliseconds. CSV blank (null) for one packet. |
 | `data_source_type` | Explicit real/synthetic marker, supplied by the caller; default real. Not a normal/attack label. |
 
@@ -108,3 +112,5 @@ fixtures, not independently validated across the entire real capture.
 Largest byte-volume window: `2017-03-24T06:46:00Z`, with 9,541 packets,
 7,219,702 bytes, one unique outbound TCP start, and two outbound destination IPs.
 No baseline, attack labels, or anomaly decisions were generated.
+
+R8 adds `outbound_snmp_response_count`: complete decoded plain SNMPv1/v2c UDP responses sent by the device, including local destinations and nonstandard ports. Requests and traps are excluded. See [SNMP response scope](snmp_responses.md).

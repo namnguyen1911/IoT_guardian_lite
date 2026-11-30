@@ -12,6 +12,8 @@ from scapy.layers.inet import IP, TCP, UDP, ICMP
 from scapy.layers.inet6 import IPv6
 from scapy.layers.l2 import ARP, Ether
 
+from .snmp import is_snmp_response
+
 from .pcap_reader import CaptureError, _utc, iter_capture_records
 
 
@@ -20,7 +22,8 @@ COLUMNS = [
     "packet_count", "byte_count", "packet_size_mean", "packet_size_std",
     "packet_size_max", "unique_destination_ip_count", "destination_ips_json",
     "protocol_counts_json", "destination_ports_json", "new_connection_count",
-    "interpacket_mean_ms", "data_source_type", "inbound_syn_count", "arp_sender_claims_json",
+    "interpacket_mean_ms", "data_source_type", "inbound_syn_count", "arp_sender_claims_json", "inbound_udp_count",
+    "inbound_icmp_echo_request_count", "outbound_icmp_echo_reply_count", "icmp_type_counts_json", "outbound_snmp_response_count",
 ]
 
 
@@ -47,6 +50,11 @@ class Window:
     ports: Counter = field(default_factory=Counter)
     connections: set = field(default_factory=set)
     inbound_syn_count: int = 0
+    outbound_snmp_response_count: int = 0
+    inbound_udp_count: int = 0
+    inbound_icmp_echo_request_count: int = 0
+    outbound_icmp_echo_reply_count: int = 0
+    icmp_types: Counter = field(default_factory=Counter)
     arp_claims: Counter = field(default_factory=Counter)
 
     def add(self, timestamp, size):
@@ -73,6 +81,11 @@ class Window:
             "destination_ports_json": json.dumps(dict(sorted(self.ports.items())), sort_keys=True),
             "new_connection_count": len(self.connections),
             "inbound_syn_count": self.inbound_syn_count,
+            "inbound_udp_count": self.inbound_udp_count,
+            "outbound_snmp_response_count": self.outbound_snmp_response_count,
+            "inbound_icmp_echo_request_count": self.inbound_icmp_echo_request_count,
+            "outbound_icmp_echo_reply_count": self.outbound_icmp_echo_reply_count,
+            "icmp_type_counts_json": json.dumps(dict(sorted(self.icmp_types.items())), sort_keys=True),
             "arp_sender_claims_json": json.dumps([
                 {"ip": ip, "mac": mac, "count": count}
                 for (ip, mac), count in sorted(self.arp_claims.items())
@@ -135,6 +148,19 @@ def extract_features(path, *, device_mac, capture_id, window_seconds=60, data_so
             if outbound:
                 window.destinations.add(network.dst)
         window.protocols[protocol] += 1
+        if protocol == "ICMP":
+            if inbound:
+                window.icmp_types[f"in:{transport.type}/{transport.code}"] += 1
+                if (transport.type, transport.code) == (8, 0):
+                    window.inbound_icmp_echo_request_count += 1
+            if outbound:
+                window.icmp_types[f"out:{transport.type}/{transport.code}"] += 1
+                if (transport.type, transport.code) == (0, 0):
+                    window.outbound_icmp_echo_reply_count += 1
+        if outbound and protocol == "UDP" and is_snmp_response(network, transport):
+            window.outbound_snmp_response_count += 1
+        if inbound and protocol == "UDP":
+            window.inbound_udp_count += 1
         if protocol == "ARP":
             arp = packet[ARP]
             if (arp.hwtype, arp.ptype, arp.hwlen, arp.plen) == (1, 0x0800, 6, 4) and arp.op in (1, 2):

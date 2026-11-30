@@ -1,0 +1,184 @@
+IOT GUARDIAN LITE - ADDITIONAL NORMAL UDP TRAFFIC INVESTIGATION
+Prepared November 29, 2026. All packet timestamps are UTC.
+Standalone context for explanation; no application or threshold changes.
+
+===========================================================================
+1. Why this investigation was done
+===========================================================================
+Our offline Samsung camera detector now includes R6, an incoming UDP packet
+count rule. It was trained on 479 normal active minutes on May 31, 2018.
+That short training selection contained only five incoming UDP packets, with
+a maximum of four in any minute. The initial formula max(3, mean+3*population
+standard deviation) produced threshold 3. Therefore 4 or more incoming UDP
+packets trigger a review alert.
+On existing data, R6 flagged all 66 annotated UDP attack-overlap minutes, but
+also flagged the normal 08:36 clock/address-maintenance minute. That minute
+contained two DNS replies, one NTP reply and one DHCP ACK. This motivated an
+investigation of more normal traffic before deciding whether to change R6.
+R6 is a deviation alert, not a declaration that all UDP activity is malicious.
+
+===========================================================================
+2. What was selected and what stayed unchanged
+===========================================================================
+Selected all three supplied Benign recordings immediately before May 31:
+18-05-28.pcap, 18-05-29.pcap, 18-05-30.pcap. They were not selected by results.
+Device MAC: 00:16:6c:ab:6b:88. The observed assigned IPv4 remains 192.168.1.248.
+Earlier May 28 traffic also includes camera-attributed IPv6 and startup addresses.
+These are observations of the same MAC identity, not physical authentication.
+The existing R6 baseline, threshold, source code, training data and predictions
+were preserved. No new baseline was trained, and no exclusion or exception added.
+This study compares observed counts with the unchanged R6 trigger. It does not
+run the entire six-rule CLI detector on the new files or evaluate attacks again.
+Baseline: outputs\samsung_r6_baseline.json
+Baseline SHA-256: 0e44930e05736e4fd88f10cfc0d990f8c098f23568cf21b01361c3ba8b6a956c
+
+===========================================================================
+3. Method and coverage limits
+===========================================================================
+Read each original PCAPNG file to its physical end. Ethernet link type was
+checked; no reader warnings or camera VLAN packets were observed. Input sizes
+and modification times remained unchanged. The raw multi-gigabyte files were
+not cryptographically hashed by this study; their sizes/times are recorded.
+Select packets whose Ethernet sender or receiver is the camera MAC. Count every
+decoded incoming direct IPv4/IPv6 UDP header, including repeats, per UTC minute.
+Keep only camera-active minutes with complete source-capture edge coverage.
+Excluded four partial edge rows and checked that no retained minute was duplicated
+across adjacent captures. Missing camera-active windows are not filled with zeros.
+Capture start/end span does not establish continuous recording inside the file.
+MAC filtering also excludes broadcasts not addressed to the camera MAC; this is
+not a census of every IP-layer packet that a device might receive on a network.
+All 20 above-threshold minutes were reviewed using all their observed incoming
+UDP packet records, not just a hand-picked example. Payload prefixes, source MACs,
+ports, timestamps and request-matching details are saved for investigation.
+
+===========================================================================
+4. Results using unchanged count threshold 3
+===========================================================================
+Date         Complete active minutes  UDP packets  Maximum/minute  Would flag
+18-05-28.pcap                   1400          486              86          12
+18-05-29.pcap                   1438           18               6           4
+18-05-30.pcap                   1439           52               4           4
+TOTAL: 4277 complete active minutes; 556 incoming UDP packets; 20 exceedances.
+Fraction above the trigger: 0.4676% (20/4277).
+These are normal-labeled exceedances/apparent false-positive minutes under the
+dataset designation. They are not a verified general deployment false-positive rate.
+Pooled descriptive mean = 0.12999766191255552 packets per active minute.
+Pooled population std = 2.514104300716022. No replacement threshold selected.
+
+===========================================================================
+5. Packet evidence behind the 20 exceedances
+===========================================================================
+Ten minutes are normal-looking address/time maintenance: matched DNS and NTP
+replies plus a DHCP ACK. All 17 DHCP ACKs and seven DHCP offers in the three-file
+incoming UDP records match an observed camera request transaction ID.
+On May 29 and May 30 these above-threshold maintenance bursts occur around
+02:36, 08:36, 14:36 and 20:36 UTC. This resembles recurring maintenance, not a
+single isolated event discovered only in the original validation sample.
+Seven other exceedances are larger discovery/configuration bursts on May 28.
+Examples include DHCP offer/ACK, DNS/NTP, HTTP/1.1 200 OK over UDP consistent
+with SSDP-style discovery replies, and NAT-traversal-shaped messages.
+Three more exceedances involve STUN-shaped/NAT-traversal exchanges. Their
+headers and lengths fit a recognizable protocol shape, but request pairing and
+intent were not established for all of them. They remain less-certain evidence,
+not independently certified benign exchanges.
+The two largest minutes are May 28 11:07 and 14:09, each with 86 incoming UDP
+packets: 72 SSDP-like replies, six matched DNS replies, one matched NTP reply,
+one DHCP offer, one DHCP ACK, four NAT-PMP-shaped router replies, and one
+STUN-shaped response. This is consistent with clustered configuration/discovery
+activity, but does not prove a specific user action, reboot, or benign intent.
+
+===========================================================================
+6. Classification of all 556 incoming UDP packets
+===========================================================================
+DHCP_ACK: 17
+matched_DNS_reply: 106
+matched_NTP_reply: 17
+STUN_shaped_binding_response: 63
+STUN_shaped_binding_request: 4
+DHCP_OFFER: 7
+NAT_PMP_shaped_router_reply: 28
+SSDP_like_reply: 314
+DNS replies were matched with observed questions and transaction IDs. NTP replies
+were matched using request transmit and reply originate timestamps. DHCP replies
+were matched by observed transaction ID. These matches strengthen the service
+interpretation but do not cryptographically authenticate endpoints.
+SSDP-like classification uses observed HTTP response text over UDP, not source
+port alone. STUN-shaped classification checks magic cookie 0x2112a442, Binding
+request/success-response type, and consistency of header/payload length. The local
+Scapy STUN source was consulted for the header definition. NAT-PMP-shaped records
+have router source port 5351 and matching version/response opcode/result/length
+structure. These shape checks do not prove ownership, harmlessness or request pairing.
+
+===========================================================================
+7. What this means for R6
+===========================================================================
+The original normal training slice is not sufficiently representative of the
+variation observed on these earlier days. It saw maximum four incoming UDP
+packets in a minute, while the additional normal-labeled recordings reach 86.
+The previously inspected attack examples range from 9 to 677 incoming UDP packets
+per minute. Normal-labeled and attack-labeled counts therefore overlap. Raising
+the threshold high enough to eliminate all observed normal bursts would also
+remove sensitivity to some of the already observed low-count attack minutes.
+No new threshold was tried against the attacks during this investigation.
+Destination port alone is also insufficient: legitimate-looking discovery replies
+use camera port 1900, the same destination port observed in the UDP attack pattern.
+The useful distinction may need service/request context and more representative
+normal training, rather than an automatic port/IP whitelist or a higher number.
+Do not exempt all DNS, DHCP, discovery or STUN by port: attack traffic can imitate
+services, and labels/packet shapes are not authentication.
+
+===========================================================================
+8. Decision and next proposed task
+===========================================================================
+Decision in this task: keep the existing baseline and rule unchanged, preserve
+all measured exceedances, and document that R6 remains a broad review signal.
+Recommended next task: agree on a context-aware UDP design, using representative
+normal development periods and a separate untouched validation plan. Candidate
+features could include port/service-specific incoming counts, observed matching
+requests, and discovery versus unexplained packet patterns. Define evidence and
+failure handling before coding; do not tune away these cases silently.
+Fresh held-out data are still required for an independent final evaluation.
+All three inspected days are now development evidence, not untouched final data.
+
+===========================================================================
+9. Reproducible files
+===========================================================================
+Recipe: outputs/review_additional_normal_udp.py
+Output directory: outputs/samsung_additional_normal_udp/
+  summary.json: coverage, dates, counts, reader checks and baseline fingerprint.
+  all_active_minutes.csv: complete and excluded edge rows with UDP counts.
+  incoming_udp_packets.csv: initial protocol/request checks for every incoming packet.
+  incoming_udp_packets_classified.csv: additional STUN/NAT-PMP shape classification.
+  exceedance_packet_review_classified.json: all 20 minute explanations.
+  classification_summary.json: categories, distributions and largest bursts.
+No full new application feature tables or detector predictions were generated.
+Existing R6 results remain in outputs/samsung_r6_development/.
+Generated outputs and raw data are Git-ignored. This text is a shareable explanation,
+not a substitute for the captures when reproducing evidence.
+
+===========================================================================
+APPENDIX: EVERY ABOVE-THRESHOLD COMPLETE MINUTE
+===========================================================================
+Source | UTC minute | InUDP | Protocol counts | Interpretation
+18-05-28.pcap | 2018-05-28T01:44:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-28.pcap | 2018-05-28T04:23:00.000000000Z | 5 | {"STUN_shaped_binding_request": 1, "STUN_shaped_binding_response": 4} | NAT_traversal_shaped_exchange_intent_not_confirmed
+18-05-28.pcap | 2018-05-28T05:59:00.000000000Z | 49 | {"DHCP_ACK": 1, "DHCP_OFFER": 1, "NAT_PMP_shaped_router_reply": 4, "SSDP_like_reply": 36, "matched_DNS_reply": 6, "matched_NTP_reply": 1} | discovery_and_configuration_burst_with_other_service_traffic
+18-05-28.pcap | 2018-05-28T06:05:00.000000000Z | 50 | {"DHCP_ACK": 1, "DHCP_OFFER": 1, "NAT_PMP_shaped_router_reply": 4, "SSDP_like_reply": 36, "STUN_shaped_binding_response": 1, "matched_DNS_reply": 6, "matched_NTP_reply": 1} | discovery_and_configuration_burst_with_other_service_traffic
+18-05-28.pcap | 2018-05-28T11:07:00.000000000Z | 86 | {"DHCP_ACK": 1, "DHCP_OFFER": 1, "NAT_PMP_shaped_router_reply": 4, "SSDP_like_reply": 72, "STUN_shaped_binding_response": 1, "matched_DNS_reply": 6, "matched_NTP_reply": 1} | discovery_and_configuration_burst_with_other_service_traffic
+18-05-28.pcap | 2018-05-28T11:13:00.000000000Z | 5 | {"STUN_shaped_binding_request": 1, "STUN_shaped_binding_response": 4} | NAT_traversal_shaped_exchange_intent_not_confirmed
+18-05-28.pcap | 2018-05-28T12:13:00.000000000Z | 52 | {"DHCP_ACK": 1, "DHCP_OFFER": 1, "NAT_PMP_shaped_router_reply": 4, "SSDP_like_reply": 36, "STUN_shaped_binding_response": 1, "matched_DNS_reply": 8, "matched_NTP_reply": 1} | discovery_and_configuration_burst_with_other_service_traffic
+18-05-28.pcap | 2018-05-28T13:58:00.000000000Z | 40 | {"DHCP_ACK": 1, "DHCP_OFFER": 1, "NAT_PMP_shaped_router_reply": 4, "SSDP_like_reply": 26, "STUN_shaped_binding_response": 1, "matched_DNS_reply": 6, "matched_NTP_reply": 1} | discovery_and_configuration_burst_with_other_service_traffic
+18-05-28.pcap | 2018-05-28T14:09:00.000000000Z | 86 | {"DHCP_ACK": 1, "DHCP_OFFER": 1, "NAT_PMP_shaped_router_reply": 4, "SSDP_like_reply": 72, "STUN_shaped_binding_response": 1, "matched_DNS_reply": 6, "matched_NTP_reply": 1} | discovery_and_configuration_burst_with_other_service_traffic
+18-05-28.pcap | 2018-05-28T14:36:00.000000000Z | 52 | {"DHCP_ACK": 1, "DHCP_OFFER": 1, "NAT_PMP_shaped_router_reply": 4, "SSDP_like_reply": 36, "STUN_shaped_binding_response": 1, "matched_DNS_reply": 8, "matched_NTP_reply": 1} | discovery_and_configuration_burst_with_other_service_traffic
+18-05-28.pcap | 2018-05-28T14:37:00.000000000Z | 4 | {"STUN_shaped_binding_request": 1, "STUN_shaped_binding_response": 3} | NAT_traversal_shaped_exchange_intent_not_confirmed
+18-05-28.pcap | 2018-05-28T20:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-29.pcap | 2018-05-29T02:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-29.pcap | 2018-05-29T08:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-29.pcap | 2018-05-29T14:36:00.000000000Z | 6 | {"DHCP_ACK": 1, "matched_DNS_reply": 4, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-29.pcap | 2018-05-29T20:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-30.pcap | 2018-05-30T02:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-30.pcap | 2018-05-30T08:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-30.pcap | 2018-05-30T14:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+18-05-30.pcap | 2018-05-30T20:36:00.000000000Z | 4 | {"DHCP_ACK": 1, "matched_DNS_reply": 2, "matched_NTP_reply": 1} | normal-looking_address_and_time_maintenance
+
+END. No baseline, threshold, exclusion, application code or old results changed.

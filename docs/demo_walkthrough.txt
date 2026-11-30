@@ -1,0 +1,54 @@
+﻿IOT GUARDIAN LITE — DEMO WALKTHROUGH
+
+1. From the project folder, start the local UI:
+   .\.venv\Scripts\python.exe -m iot_guardian_ui
+   Open http://127.0.0.1:8765. Keep the terminal open.
+
+2. Introduce the recorded example.
+   The opening view is the real recorded Wemo evaluation, not a new run.
+   It contains 1,696 observed active minutes and 419 rule alerts across
+   252 flagged minutes. All eight frozen rules are enabled.
+
+3. Open one alert.
+   Show its minute, device, observed value, threshold and detector evidence.
+   The saved packet-investigation note is an authored finding from the earlier
+   investigation. New analyses do not automatically generate those notes.
+   Explain: an alert asks for review; it does not prove an attack.
+
+4. Open Evaluation.
+   Explain TP=250, FN=9, FP=2, TN=1,435; attack recall=96.53% and benign
+   false-positive rate=0.14%. Two other annotated minutes had no device row.
+   The sample uses a shared UNSW testbed, not a wholly independent blind dataset.
+
+5. Click Inspect attack-labeled misses.
+   Nine scored windows appear: eight SSDP-labeled and one UDP boundary minute.
+   Open a minute and show that its counters did not cross the saved thresholds.
+   Two SSDP-labeled misses have no matched candidate pattern in the selected
+   packets; interval labels are not proof of malicious packets in every minute.
+
+6. Filter Minute explorer to Benign-labeled flags.
+   Two windows appear. Explain the saved review of UPnP subscription/notification
+   and known-service connection bursts. Keep them as apparent false positives;
+   do not remove them from the metrics.
+
+7. Demonstrate a new analysis.
+   Open Analyze traffic > Use example inputs > Run analysis.
+   The detector runs again on bundled feature CSVs with the frozen baseline and
+   supplied labels. Results reproduce the recorded predictions, but this is a
+   replay, not another independent accuracy experiment.
+
+8. Optional: demonstrate training.
+   Open Train baseline > Use example inputs. Review the normal-data provenance
+   and trusted mapping; check the normal-only confirmation. Train.
+   Show the new 478-window profile, then Use this baseline. Choose held-out
+   traffic for analysis; training overlap is rejected.
+
+9. Demonstrate exports and finish.
+   Export alerts, minute predictions, metrics, baseline or JSON report.
+   Every operation creates a new outputs/ui/runs/<run-id>/ directory.
+   Files remain local. Stop the server with Ctrl+C after analysis completes.
+
+For a new PCAP/PCAPNG recording, verify the device MAC and original capture ID.
+PCAPNG is converted into a separate device-filtered classic working capture.
+Partial capture-edge minutes are excluded. Choose a matching baseline and
+separate test times; add trustworthy labels to calculate evaluation metrics.

@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "user_date": "2026-11-30",
+  "scope": "Local offline MVP and browser UI delivered; frozen detector unchanged",
+  "python": "3.15.2",
+  "tests_passed": 134,
+  "browser_checks_passed": 16,
+  "browser_console_errors": [],
+  "isolated_wheel_replay": {
+    "status": "passed",
+    "UI_imported_from_installed_wheel": true,
+    "detector_imported_from_installed_wheel": true,
+    "frozen_source_hashes_match": true,
+    "example_inputs_accessible_without_repository_data": true,
+    "replayed_windows": 1696,
+    "confusion_matrix": {
+      "TP": 250,
+      "FN": 9,
+      "FP": 2,
+      "TN": 1435
+    }
+  },
+  "frozen_detector_modules_unchanged": true,
+  "frozen_original_tests_unchanged": true,
+  "frozen_historical_scoring_artifacts_unchanged": true,
+  "expected_live_freeze_metadata_change": {
+    "file": "pyproject.toml",
+    "reason": "Add local UI and CLI console scripts and packaged UI/demo assets; no runtime dependency or rule change."
+  },
+  "wheel": "outputs\\ui_delivery_final\\iot_guardian_lite-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "53080df3e27f58862239f79a2594f98ce8f98c5301ad2e4528e7243b97a10c08",
+  "wheel_bytes": 233621,
+  "UI_source_sha256": {
+    "src\\iot_guardian_ui\\server.py": "2b20bbe584d3447a7cfb950f814ac7837f0df233363f1d1fefaabd40c9ca5411",
+    "src\\iot_guardian_ui\\service.py": "57a3bc3b22a46f405050cf0e449ea89c438be004edde596f304df0c763c156be",
+    "src\\iot_guardian_ui\\__init__.py": "0bc7968adfd5f924441b4380107e2eb6083035e0603a92012150146d41e6b627",
+    "src\\iot_guardian_ui\\__main__.py": "9e374459014e54e9bd5a8accf08b39021648ff3f259f681ac359ac2d0e0f11db",
+    "src\\iot_guardian_ui\\demo\\baseline.json": "e81f87392abf21144f4a28881e0a11c31068aaba6394e6d3cdfae3764b44de82",
+    "src\\iot_guardian_ui\\demo\\evaluation.json": "a86a98f9433d43cf984f68440b811c17a4ca28d883342f2cf031b0bed1322e6c",
+    "src\\iot_guardian_ui\\demo\\evaluation_features.csv": "024ddc08a41285a054ec21eb21dff3583fc513b5b77d311b358116f2e3fd63b3",
+    "src\\iot_guardian_ui\\demo\\labels.csv": "6ca0a95691e53dab79c07af93e594f4c9ffc4890cbc43461795dfeeb5451ee22",
+    "src\\iot_guardian_ui\\demo\\normal_training.csv": "3a59c3f60fb1781ee4597f229594ce64c0fd5e2591bfc1f6cdcaf56770fae610",
+    "src\\iot_guardian_ui\\demo\\provenance.json": "a626e4bdb4b94150c5c74daa02f506a50dac5da44533ab0a5a805fa26668d992",
+    "src\\iot_guardian_ui\\static\\app.js": "ff3ada736d99a4faf48f97f9839db0693bdee15fbf4a6c1f94e1512c9d84e3a7",
+    "src\\iot_guardian_ui\\static\\index.html": "71536dd931a9805ea28153b171990ed25c51287d5136322d91fd009d39039314",
+    "src\\iot_guardian_ui\\static\\style.css": "33388091e86182d8519570730e440528474ad4fc37c134688ace7c24a4203e94"
+  },
+  "test_source_sha256": {
+    "tests/test_ui.py": "d510d7361009aabf199aa1b6ecc2b4d9a8f374e87297655f69cb55cc60f9689b",
+    "tests/browser_smoke.cjs": "135a89b70cbd455de2fdc5303f4ca70cd9e2a05c0da2e98c314e5726a7a9e6be"
+  },
+  "browser_screenshots": [
+    "docs/assets/ui_overview.png",
+    "docs/assets/ui_mobile.png"
+  ],
+  "no_commit_push_or_publication_performed": true
+}
